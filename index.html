@@ -119,6 +119,14 @@ input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid
 .rh select{font-size:.78rem;padding:4px 4px}
 .rh .del{border:0;background:none;color:var(--muted);cursor:pointer;font-size:1rem;padding:2px 4px;border-radius:5px}
 .rh .del:hover{background:var(--key-hover);color:var(--ink)}
+.rh{position:relative}
+.rh .ins{border:0;background:none;color:var(--accent);cursor:pointer;font-size:1rem;font-weight:700;padding:2px 6px;border-radius:5px}
+.rh .ins:hover{background:var(--key-hover)}
+.insmenu{position:absolute;right:28px;top:100%;z-index:20;display:flex;flex-direction:column;min-width:190px;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.15);padding:4px}
+.insmenu button{border:0;background:none;text-align:left;padding:7px 10px;font-size:.85rem;border-radius:6px;cursor:pointer;color:var(--ink)}
+.insmenu button:hover{background:var(--key-hover)}
+.row.newrow{animation:flash 1.2s ease-out}
+@keyframes flash{from{box-shadow:0 0 0 3px var(--accent)}to{box-shadow:0 0 0 0 transparent}}
 input.ctx{font-size:.78rem;padding:3px 7px;color:var(--muted);background:transparent;border-style:dashed}
 .slots{display:flex;flex-wrap:wrap;gap:4px 4px;padding-left:36px}
 .slot{display:flex;flex-direction:column;align-items:stretch;gap:1px}
@@ -195,7 +203,8 @@ kbd{font-family:var(--ui);font-size:.7rem;border:1px solid var(--line);border-bo
         <summary>操作與轉錄代碼（依 CLSA；音節計數規則暫定）</summary>
         <ul>
           <li><b>操作</b>：先在「兒童語句」打國字，按 <kbd>Enter</kbd> 跳到第一個字的 IPA 格，點鍵盤輸入；<kbd>空白</kbd> 到下一個字，<kbd>Enter</kbd> 到下一句，最後一句按 <kbd>Enter</kbd> 會新增一句。</li>
-          <li><b>捷徑</b>：<kbd>Esc</kbd> 播放／暫停；<kbd>Ctrl</kbd>+<kbd>[</kbd>／<kbd>]</kbd> 倒退／前進 2 秒；<kbd>Ctrl</kbd>+<kbd>Enter</kbd> 新增兒童語句。</li>
+          <li><b>捷徑</b>：<kbd>Esc</kbd> 播放／暫停；<kbd>Ctrl</kbd>+<kbd>[</kbd>／<kbd>]</kbd> 倒退／前進 2 秒；<kbd>Ctrl</kbd>+<kbd>Enter</kbd> 在最後新增兒童語句；<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd> 在目前這一句的下方插入兒童語句。</li>
+          <li><b>插入語句</b>：漏打的句子，按該句右側的 <b>＋</b>，可選擇在上方或下方插入兒童語句或成人語句，編號會自動重排。</li>
           <li><b>斷句</b>：停頓超過 2 秒或語氣結束即為新語句；以「然後」「還有」串連者分成不同語句。</li>
           <li><code>×</code>：聽不清的字，一個字打一個 ×，IPA 自動填 X，不計入可分析音節；依 CLSA，含 × 的語句自動標為無效語句。</li>
           <li><code>( )</code>：重複的部分，例如「(我的 我的)我的」；括號內的字仍可轉寫，但不計入音節數。</li>
@@ -323,6 +332,13 @@ function render(focus){
     rh.appendChild(hz);
     if(r.t==='C'){const s=document.createElement('select');s.setAttribute('aria-label','語句代碼');CODES.forEach(c=>s.appendChild(new Option(c,c)));s.value=r.code;
       s.addEventListener('change',()=>{r.code=s.value;r.codeSet=true;d.classList.toggle('inv',r.code!=='有效');save();stats()});rh.appendChild(s)}
+    const ins=document.createElement('button');ins.type='button';ins.className='ins';ins.title='在這一句的上方或下方插入新語句';ins.textContent='＋';ins.setAttribute('aria-label','插入語句');
+    ins.addEventListener('click',e=>{e.stopPropagation();const open=rh.querySelector('.insmenu');closeMenus();if(open)return;
+      const m=document.createElement('div');m.className='insmenu';
+      [['↑ 上方插入兒童語句','C',i],['↓ 下方插入兒童語句','C',i+1],['↑ 上方插入成人／其他說者','A',i],['↓ 下方插入成人／其他說者','A',i+1]].forEach(([l,t,at])=>{
+        const b=document.createElement('button');b.type='button';b.textContent=l;b.addEventListener('click',ev=>{ev.stopPropagation();m.remove();addRow(t,at)});m.appendChild(b)});
+      rh.appendChild(m)});
+    rh.appendChild(ins);
     const del=document.createElement('button');del.type='button';del.className='del';del.title='刪除這一句';del.textContent='✕';
     let armed=false;del.addEventListener('click',()=>{if(!armed){armed=true;del.textContent='刪除?';setTimeout(()=>{armed=false;del.textContent='✕'},2500);return}
       rows.splice(i,1);save();render()});rh.appendChild(del);
@@ -357,7 +373,9 @@ function fillSlots(r,sl){sl.textContent='';const p=parse(r.text);
 function nextRowFrom(i){for(let j=i+1;j<rows.length;j++){if(rows[j].t==='C'){const d=document.querySelector('[data-i="'+j+'"]');const f=d.querySelector('.slot input');(f||d.querySelector('.hz')).focus();d.scrollIntoView({block:'nearest'});return}}
   addRow('C',rows.length)}
 function addRow(t,at){const r=t==='C'?{t:'C',text:'',ipa:[],code:'有效',ctx:''}:{t:'A',spk:'E',text:'',ctx:''};
-  if(at===undefined)at=rows.length;rows.splice(at,0,r);save();render(at)}
+  if(at===undefined)at=rows.length;rows.splice(at,0,r);save();render(at);const nd=document.querySelector('[data-i="'+at+'"]');if(nd)nd.classList.add('newrow')}
+function closeMenus(){document.querySelectorAll('.insmenu').forEach(m=>m.remove())}
+document.addEventListener('click',closeMenus);
 
 function stats(){let u=0,v=0,n=0,x=0,dn=0;
   rows.forEach(r=>{if(r.t!=='C')return;u++;if(r.code==='有效')v++;
@@ -420,9 +438,11 @@ $('play').addEventListener('click',toggle);$('back').addEventListener('click',()
 $('seek').addEventListener('input',e=>{au.currentTime=+e.target.value;tick()});
 $('rate').addEventListener('change',e=>{au.playbackRate=+e.target.value});
 document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&document.querySelector('.insmenu')){closeMenus();return}
   if(e.key==='Escape'){e.preventDefault();toggle();return}
   if(e.ctrlKey&&e.key==='['){e.preventDefault();jump(-2);return}
   if(e.ctrlKey&&e.key===']'){e.preventDefault();jump(2);return}
+  if(e.ctrlKey&&e.shiftKey&&e.key==='Enter'){e.preventDefault();const rw=document.activeElement&&document.activeElement.closest?document.activeElement.closest('.row'):null;addRow('C',rw?+rw.dataset.i+1:undefined);return}
   if(e.ctrlKey&&e.key==='Enter'){e.preventDefault();addRow('C');return}
 });
 
