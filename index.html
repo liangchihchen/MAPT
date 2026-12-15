@@ -13,7 +13,7 @@
 :root{
   --bg:#f5f6f8; --panel:#ffffff; --ink:#1b2430; --muted:#5d6878; --line:#d9dee6;
   --accent:#1f3a5f; --accent-soft:#e6edf6; --key:#f1f4f8; --key-hover:#e2e9f2;
-  --cons-bg:#e4eefc; --cons-line:#8eb0e0; --cons-ink:#1d4a85; --vow-bg:#fdf0d8; --vow-line:#dfae5a; --vow-ink:#8a5300;
+  --cons-bg:#e4eefc; --cons-line:#8eb0e0; --cons-ink:#1d4a85; --vow-bg:#fdf0d8; --vow-line:#dfae5a; --vow-ink:#8a5300; --med-bg:#e2f4ea; --med-line:#4fa77a; --med-ink:#14603c;
   --ok:#1d7a4c; --ok-soft:#e3f3ea; --warn:#9a5b00; --warn-soft:#fbf0dc;
   --ipa:"Charis SIL","Doulos SIL","Gentium Plus","Noto Sans","Segoe UI","Lucida Sans Unicode",sans-serif;
   --ui:"Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;
@@ -21,12 +21,12 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#12161c; --panel:#1a2029; --ink:#e6eaf0; --muted:#9aa5b4; --line:#2c3543;
   --accent:#8fb3e0; --accent-soft:#223249; --key:#222a35; --key-hover:#2d3846;
-  --cons-bg:#1c2c44; --cons-line:#4b6f9e; --cons-ink:#a9c8f0; --vow-bg:#3a2c14; --vow-line:#9c7430; --vow-ink:#f0c879;
+  --cons-bg:#1c2c44; --cons-line:#4b6f9e; --cons-ink:#a9c8f0; --vow-bg:#3a2c14; --vow-line:#9c7430; --vow-ink:#f0c879; --med-bg:#17352a; --med-line:#3f9a6c; --med-ink:#8fe3b8;
   --ok:#6fcf9b; --ok-soft:#1b3428; --warn:#e8b45c; --warn-soft:#3a2c14; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#12161c; --panel:#1a2029; --ink:#e6eaf0; --muted:#9aa5b4; --line:#2c3543;
   --accent:#8fb3e0; --accent-soft:#223249; --key:#222a35; --key-hover:#2d3846;
-  --cons-bg:#1c2c44; --cons-line:#4b6f9e; --cons-ink:#a9c8f0; --vow-bg:#3a2c14; --vow-line:#9c7430; --vow-ink:#f0c879;
+  --cons-bg:#1c2c44; --cons-line:#4b6f9e; --cons-ink:#a9c8f0; --vow-bg:#3a2c14; --vow-line:#9c7430; --vow-ink:#f0c879; --med-bg:#17352a; --med-line:#3f9a6c; --med-ink:#8fe3b8;
   --ok:#6fcf9b; --ok-soft:#1b3428; --warn:#e8b45c; --warn-soft:#3a2c14; color-scheme:dark}
 *{box-sizing:border-box}
 html,body{height:100%}
@@ -76,7 +76,12 @@ input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid
 .vchart .key.vk:not(.zh) .z{display:none}
 .key.kc{background:var(--cons-bg);border-color:var(--cons-line)} .key.kc .s{color:var(--cons-ink)}
 .key.kv{background:var(--vow-bg);border-color:var(--vow-line)} .key.kv .s{color:var(--vow-ink)}
-.key.kc:hover,.key.kv:hover{filter:brightness(.96);border-color:var(--ink)}
+.key.km{background:var(--med-bg);border:2px solid var(--med-line)} .key.km .s{color:var(--med-ink);font-weight:700} .key.km .z{color:var(--med-ink)}
+#g-med{border:2px solid var(--med-line);background:color-mix(in srgb,var(--med-bg) 45%,transparent);border-radius:10px;padding:6px 8px 8px}
+#g-med h2{color:var(--med-ink)} #g-med h2 span{color:var(--med-ink)}
+#g-med .medtip{font-size:.72rem;color:var(--muted);margin-top:5px;line-height:1.45}
+.legend .lm{background:var(--med-bg);border-color:var(--med-line);border-width:2px}
+.key.kc:hover,.key.kv:hover,.key.km:hover{filter:brightness(.96);border-color:var(--ink)}
 .vchart .key.zh{border-width:2px;font-weight:700}
 .navbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;position:sticky;top:-10px;z-index:3;background:var(--panel);padding:4px 0}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.74rem;color:var(--muted);align-items:center}
@@ -205,6 +210,7 @@ kbd{font-family:var(--ui);font-size:.7rem;border:1px solid var(--line);border-bo
           <li><b>操作</b>：先在「兒童語句」打國字，按 <kbd>Enter</kbd> 跳到第一個字的 IPA 格，點鍵盤輸入；<kbd>空白</kbd> 到下一個字，<kbd>Enter</kbd> 到下一句，最後一句按 <kbd>Enter</kbd> 會新增一句。</li>
           <li><b>捷徑</b>：<kbd>Esc</kbd> 播放／暫停；<kbd>Ctrl</kbd>+<kbd>[</kbd>／<kbd>]</kbd> 倒退／前進 2 秒；<kbd>Ctrl</kbd>+<kbd>Enter</kbd> 在最後新增兒童語句；<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd> 在目前這一句的下方插入兒童語句。</li>
           <li><b>插入語句</b>：漏打的句子，按該句右側的 <b>＋</b>，可選擇在上方或下方插入兒童語句或成人語句，編號會自動重排。</li>
+          <li><b>介音</b>：ㄧㄨㄩ 後面還有其他韻母時是<b>介音</b>，用綠色的 <code>j</code> <code>w</code> <code>ɥ</code>，順序為「聲母 → 介音 → 母音 → 韻尾」，例如 跳 <code>tʰjau</code>、水 <code>ʂwei</code>、學 <code>ɕɥɛ</code>；ㄧㄨㄩ 單獨當韻母時才打母音 <code>i</code> <code>u</code> <code>y</code>，例如 一 <code>i</code>、蘋 <code>pʰiŋ</code>、魚 <code>y</code>。</li>
           <li><b>斷句</b>：停頓超過 2 秒或語氣結束即為新語句；以「然後」「還有」串連者分成不同語句。</li>
           <li><code>×</code>：聽不清的字，一個字打一個 ×，IPA 自動填 X，不計入可分析音節；依 CLSA，含 × 的語句自動標為無效語句。</li>
           <li><code>( )</code>：重複的部分，例如「(我的 我的)我的」；括號內的字仍可轉寫，但不計入音節數。</li>
@@ -223,9 +229,9 @@ kbd{font-family:var(--ui);font-size:.7rem;border:1px solid var(--line);border-bo
         <button class="pbtn" id="navDel" type="button">⌫ 刪一個符號</button>
         <label class="chk"><input type="checkbox" id="touchMode">觸控模式（不跳出系統鍵盤）</label>
       </div>
-      <div class="legend"><span><i class="lc"></i>子音</span><span><i class="lv"></i>母音（粗框為華語元音）</span><span><i class="ln"></i>附加符號與標記</span><span>IPA 格變橘色＝這個字還沒有母音</span></div>
+      <div class="legend"><span><i class="lc"></i>子音</span><span><i class="lm"></i><b style="color:var(--med-ink)">介音</b></span><span><i class="lv"></i>母音（粗框為華語元音）</span><span><i class="ln"></i>附加符號與標記</span><span>IPA 格變橘色＝這個字還沒有母音</span></div>
       <div class="group cons" id="g-cons"></div>
-      <div class="split"><div class="group" id="g-vow"></div><div class="side"><div class="group" id="g-fin"></div><div class="group" id="g-mark"></div></div></div>
+      <div class="split"><div class="group" id="g-vow"></div><div class="side"><div class="group" id="g-med"></div><div class="group" id="g-fin"></div><div class="group" id="g-mark"></div></div></div>
       <div class="group" id="g-dia"></div>
       <div class="group" id="g-oth"></div>
     </section>
@@ -249,8 +255,9 @@ const G=[
   ["ɛ","前半低展",.667,0,-1,"ㄝ"],["œ","前半低圓",.667,0,1],["ɜ","央半低展",.667,.5,-1],["ɞ","央半低圓",.667,.5,1],["ʌ","後半低展",.667,1,-1],["ɔ","後半低圓",.667,1,1],
   ["æ","次低前",.835,.05,0],["ɐ","次低央",.835,.5,0],
   ["a","前低展",1,0,-1,"ㄚ"],["ɶ","前低圓",1,0,1],["ɑ","後低展",1,1,-1,"ㄤ的 a"],["ɒ","後低圓",1,1,1]]},
- {t:"其他韻母成分",n:"捲舌元音、空韻、介音與鼻韻尾",k:[
-  ["ɚ","ㄦ"],["ɿ","空韻（ㄗㄘㄙ）"],["ʅ","空韻（ㄓㄔㄕㄖ）"],["j","介音 i"],["w","介音 u"],["ɥ","介音 y"],["n","韻尾 n"],["ŋ","韻尾 ng"]]},
+ {t:"介音",n:"聲母後、主要母音前，別漏打！",k:[["j","介音 ㄧ"],["w","介音 ㄨ"],["ɥ","介音 ㄩ"]]},
+ {t:"其他韻母成分",n:"捲舌元音、空韻與鼻韻尾",k:[
+  ["ɚ","ㄦ"],["ɿ","空韻（ㄗㄘㄙ）"],["ʅ","空韻（ㄓㄔㄕㄖ）"],["n","韻尾 n"],["ŋ","韻尾 ng"]]},
  {t:"其他子音",n:"常見替代、扭曲與非華語音",k:[
   ["b","濁 p"],["d","濁 t"],["ɡ","濁 k"],["ʔ","喉塞"],["h","聲門擦"],["ɦ","濁喉擦"],["ç","硬顎擦"],["ʝ","濁硬顎擦"],
   ["c","硬顎塞"],["ɟ","濁硬顎塞"],["ɲ","硬顎鼻"],["ɳ","捲舌鼻"],["ʈ","捲舌塞"],["ɖ","濁捲舌塞"],
@@ -265,7 +272,7 @@ const G=[
   ["ʷ","圓唇化",0],["ʲ","顎化",0],["ˡ","邊除阻",0],["ⁿ","鼻除阻",0],["˞","捲舌化",0],["ː","長",0]]},
  {t:"轉寫標記",n:"",k:[["X","聽不清音節"],["∅","省略"],["(?)","不確定"],["|","停頓"],[".","音節界"]]}
 ];
-const slot={"聲母":"g-cons","母音":"g-vow","其他韻母成分":"g-fin","轉寫標記":"g-mark","附加符號":"g-dia","其他子音":"g-oth"};
+const slot={"介音":"g-med","聲母":"g-cons","母音":"g-vow","其他韻母成分":"g-fin","轉寫標記":"g-mark","附加符號":"g-dia","其他子音":"g-oth"};
 const $=id=>document.getElementById(id);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const CODES=["有效","無效：模仿","無效：省略性答覆","無效：不清晰","無效：未完成","無效：背誦／唱歌／數數","無效：與主題無關","無效：重複"];
@@ -284,7 +291,7 @@ function mk(sym,zh,comb){
   return b;
 }
 const VOWELISH=new Set(['ɚ','ɿ','ʅ','j','w','ɥ']);
-function cls(gt,s){if(gt==='聲母'||gt==='其他子音')return 'kc';if(gt==='母音')return 'kv';if(gt==='其他韻母成分')return VOWELISH.has(s)?'kv':'kc';return ''}
+function cls(gt,s){if(gt==='介音')return 'km';if(gt==='聲母'||gt==='其他子音')return 'kc';if(gt==='母音')return 'kv';if(gt==='其他韻母成分')return VOWELISH.has(s)?'kv':'kc';return ''}
 G.forEach(g=>{const d=$(slot[g.t]);if(!d)return;
   d.innerHTML='<h2></h2><div class="keys"></div>';
   const h=d.querySelector('h2');h.textContent=g.t;if(g.n){const s=document.createElement('span');s.textContent=g.n;h.appendChild(s)}
@@ -293,6 +300,7 @@ G.forEach(g=>{const d=$(slot[g.t]);if(!d)return;
     g.k.forEach(([s,z,h,b,side,zy])=>{const f=.02+.49*h,x=f+(.98-f)*b,k=mk(s,zy?zy:z,0);k.classList.add('kv');k.title=z+(zy?'（'+zy+'）':'')+'　'+s;
       k.classList.add('vk');if(zy)k.classList.add('zh');k.style.left='calc('+(x*100)+'% + '+side+' * var(--off))';k.style.top=(3+h*94)+'%';ks.appendChild(k)});}
   else g.k.forEach(([s,z,c])=>{const k=mk(s,z,!!c),c2=cls(g.t,s);if(c2)k.classList.add(c2);ks.appendChild(k)});
+  if(g.t==='介音'){const t=document.createElement('div');t.className='medtip';t.innerHTML='例：跳 tʰ<b>j</b>au、水 ʂ<b>w</b>ei、學 ɕ<b>ɥ</b>ɛ<br>單獨當韻母則打母音：一 i、五 u、魚 y';d.appendChild(t)}
 });
 function cur(){return lastIp&&document.body.contains(lastIp)?lastIp:null}
 function move(d){const all=[...document.querySelectorAll('.slot input')];const c=cur();let n=c?all.indexOf(c)+d:0;if(all[n]){all[n].focus();all[n].scrollIntoView({block:'nearest'})}}
@@ -448,7 +456,7 @@ document.addEventListener('keydown',e=>{
 
 /* opening state: a marked example so the page shows how it works */
 rows=[{t:'A',spk:'E',text:'（範例）小豬在做什麼？',ctx:'E 指著第 1 張圖'},
-      {t:'C',text:'他在跳水坑',ipa:['tʰa','tsai','tʰiau','ʂuei','kʰəŋ'],code:'有效',ctx:'（範例，按「清空」後開始）'},
+      {t:'C',text:'他在跳水坑',ipa:['tʰa','tsai','tʰjau','ʂwei','kʰəŋ'],code:'有效',ctx:'（範例，按「清空」後開始）'},
       {t:'C',text:'(媽媽)媽媽××',ipa:['ma','ma','ma','ma','X','X'],code:'無效：不清晰',ctx:''}];
 render();
 })();
