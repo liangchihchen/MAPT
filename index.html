@@ -82,7 +82,11 @@ input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid
 #g-med .medtip{font-size:.72rem;color:var(--muted);margin-top:5px;line-height:1.45}
 .legend .lm{background:var(--med-bg);border-color:var(--med-line);border-width:2px}
 .key.kc:hover,.key.kv:hover,.key.km:hover{filter:brightness(.96);border-color:var(--ink)}
-.vchart .key.zh{border-width:2px;font-weight:700}
+.vchart .key.zh{border-width:2px;font-weight:700;box-shadow:0 1px 0 var(--vow-line)}
+.vchart .key.vk:not(.zh){background:var(--panel);border:1px dashed var(--line);box-shadow:none}
+.vchart .key.vk:not(.zh) .s{color:var(--muted);font-size:.95rem;font-weight:400}
+.vchart .key.vk:not(.zh):hover{border-style:solid;border-color:var(--vow-line)}
+.legend .lx{background:var(--panel);border:1px dashed var(--muted)}
 .navbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;position:sticky;top:-10px;z-index:3;background:var(--panel);padding:4px 0}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.74rem;color:var(--muted);align-items:center}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px;border:1px solid}
@@ -229,7 +233,7 @@ kbd{font-family:var(--ui);font-size:.7rem;border:1px solid var(--line);border-bo
         <button class="pbtn" id="navDel" type="button">⌫ 刪一個符號</button>
         <label class="chk"><input type="checkbox" id="touchMode">觸控模式（不跳出系統鍵盤）</label>
       </div>
-      <div class="legend"><span><i class="lc"></i>子音</span><span><i class="lm"></i><b style="color:var(--med-ink)">介音</b></span><span><i class="lv"></i>母音（粗框為華語元音）</span><span><i class="ln"></i>附加符號與標記</span><span>IPA 格變橘色＝這個字還沒有母音</span></div>
+      <div class="legend"><span><i class="lc"></i>子音</span><span><i class="lm"></i><b style="color:var(--med-ink)">介音</b></span><span><i class="lv"></i>華語母音</span><span><i class="lx"></i>非華語母音（替代／扭曲時用）</span><span><i class="ln"></i>附加符號與標記</span><span>IPA 格變橘色＝這個字還沒有母音</span></div>
       <div class="group cons" id="g-cons"></div>
       <div class="split"><div class="group" id="g-vow"></div><div class="side"><div class="group" id="g-med"></div><div class="group" id="g-fin"></div><div class="group" id="g-mark"></div></div></div>
       <div class="group" id="g-dia"></div>
@@ -246,7 +250,7 @@ const G=[
   ["p","ㄅ"],["pʰ","ㄆ"],["m","ㄇ"],["f","ㄈ"],["t","ㄉ"],["tʰ","ㄊ"],["n","ㄋ"],["l","ㄌ"],
   ["k","ㄍ"],["kʰ","ㄎ"],["x","ㄏ"],["tɕ","ㄐ"],["tɕʰ","ㄑ"],["ɕ","ㄒ"],["tʂ","ㄓ"],["tʂʰ","ㄔ"],
   ["ʂ","ㄕ"],["ʐ","ㄖ"],["ts","ㄗ"],["tsʰ","ㄘ"],["s","ㄙ"]]},
- {t:"母音",n:"左前右後、上高下低；成對者左展右圓；粗框為華語元音",chart:1,k:[
+ {t:"母音",n:"左前右後、上高下低；成對者左展右圓；橘色＝華語母音，灰色虛線＝非華語母音",chart:1,k:[
   // [符號, 說明, 高度 0=高 1=低, 前後 0=前 0.5=央 1=後, 偏移 -1展/+1圓/0單獨, 注音]
   ["i","前高展",0,0,-1,"ㄧ"],["y","前高圓",0,0,1,"ㄩ"],["ɨ","央高展",0,.5,-1],["ʉ","央高圓",0,.5,1],["ɯ","後高展",0,1,-1],["u","後高圓",0,1,1,"ㄨ"],
   ["ɪ","次高前展",.17,.16,-1],["ʏ","次高前圓",.17,.16,1],["ʊ","次高後圓",.17,.84,0],
@@ -300,7 +304,6 @@ G.forEach(g=>{const d=$(slot[g.t]);if(!d)return;
     g.k.forEach(([s,z,h,b,side,zy])=>{const f=.02+.49*h,x=f+(.98-f)*b,k=mk(s,zy?zy:z,0);k.classList.add('kv');k.title=z+(zy?'（'+zy+'）':'')+'　'+s;
       k.classList.add('vk');if(zy)k.classList.add('zh');k.style.left='calc('+(x*100)+'% + '+side+' * var(--off))';k.style.top=(3+h*94)+'%';ks.appendChild(k)});}
   else g.k.forEach(([s,z,c])=>{const k=mk(s,z,!!c),c2=cls(g.t,s);if(c2)k.classList.add(c2);ks.appendChild(k)});
-  if(g.t==='介音'){const t=document.createElement('div');t.className='medtip';t.innerHTML='例：跳 tʰ<b>j</b>au、水 ʂ<b>w</b>ei、學 ɕ<b>ɥ</b>ɛ<br>單獨當韻母則打母音：一 i、五 u、魚 y';d.appendChild(t)}
 });
 function cur(){return lastIp&&document.body.contains(lastIp)?lastIp:null}
 function move(d){const all=[...document.querySelectorAll('.slot input')];const c=cur();let n=c?all.indexOf(c)+d:0;if(all[n]){all[n].focus();all[n].scrollIntoView({block:'nearest'})}}
