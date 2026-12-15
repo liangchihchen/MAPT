@@ -35,23 +35,31 @@ body{background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:14px;
 .app{height:100%;display:flex;flex-direction:column;gap:10px;max-width:1500px;margin:0 auto}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px}
 /* top bar */
-.bar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 14px;padding:10px 12px}
-.bar h1{font-size:1rem;margin:0 8px 6px 0;white-space:nowrap}
+.bar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 10px;padding:8px 12px}
+.bar h1{font-size:1rem;margin:0;white-space:nowrap}
+.brand{display:flex;flex-direction:column;gap:2px;margin-right:6px}
+@media (max-width:1400px){.player .file{max-width:70px}#seek{width:90px}}
 label.f{display:flex;flex-direction:column;gap:3px;font-size:.75rem;color:var(--muted)}
 input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:5px 8px;min-width:0}
 #code{width:120px}
-.player{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-left:auto;min-width:0}
-.player .file{font-size:.8rem;color:var(--muted);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.player{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+.player .file{font-size:.8rem;color:var(--muted);max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pbtn{font:inherit;font-size:.85rem;border:1px solid var(--line);background:var(--key);color:var(--ink);border-radius:7px;padding:5px 10px;cursor:pointer;white-space:nowrap}
 .pbtn:hover{background:var(--key-hover)}
 .pbtn.play{background:var(--accent);border-color:var(--accent);color:var(--panel);min-width:72px}
 .pbtn:disabled{opacity:.45;cursor:default}
-#seek{width:170px;accent-color:var(--accent)}
+#seek{width:120px;accent-color:var(--accent)}
 .time{font-variant-numeric:tabular-nums;font-size:.8rem;color:var(--muted);min-width:88px}
 .chk{display:flex;align-items:center;gap:4px;font-size:.78rem;color:var(--muted)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* keyboard */
-.kb{overflow:auto;padding:10px 12px;min-height:0;display:flex;flex-direction:column;gap:12px}
+.kb{overflow:auto;padding:10px 12px;min-height:0;display:flex;flex-direction:column;gap:10px;position:relative}
+.moretg{display:flex;gap:6px;margin-left:auto}
+.moretg .pbtn[aria-expanded=true]{background:var(--accent);color:var(--panel);border-color:var(--accent)}
+.group.more{display:none}
+.group.more.open{display:block;position:absolute;left:10px;right:10px;bottom:10px;z-index:15;background:var(--panel);border:2px solid var(--accent);border-radius:12px;padding:10px 12px;box-shadow:0 8px 28px rgba(0,0,0,.22);max-height:70%;overflow:auto}
+.group.more .x{margin-left:auto;border:0;background:none;font-size:1rem;cursor:pointer;color:var(--muted)}
+#g-mark .keys{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}#g-mark .key{min-width:0;padding:3px 2px 2px}#g-mark .key .z{white-space:normal;text-align:center;font-size:.58rem}
 .group h2{font-size:.82rem;margin:0 0 5px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .group h2 span{font-weight:400;color:var(--muted);font-size:.72rem}
 .keys{display:flex;flex-wrap:wrap;gap:5px}
@@ -63,9 +71,9 @@ input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid
 .key .z{font-size:.64rem;color:var(--muted);line-height:1.2;white-space:nowrap}
 .key.dia .s{font-size:1.3rem}
 .cons .keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr))}
-.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,200px);gap:14px;align-items:start}
-.side{display:flex;flex-direction:column;gap:12px}
-.vchart{--off:20px;position:relative;width:calc(100% - 60px);max-width:560px;aspect-ratio:5/3;margin:28px auto 22px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,230px);gap:14px;align-items:start}
+.side{display:flex;flex-direction:column;gap:8px}
+.vchart{--off:20px;position:relative;width:calc(100% - 60px);max-width:560px;aspect-ratio:5/3;margin:22px auto 14px}
 .vchart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .vchart path{fill:none;stroke:var(--line);vector-effect:non-scaling-stroke;stroke-width:1.5px}
 .vl{position:absolute;font-size:.68rem;color:var(--muted);transform:translate(-50%,-100%)}
@@ -88,7 +96,7 @@ input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid
 .vchart .key.vk:not(.zh):hover{border-style:solid;border-color:var(--vow-line)}
 .legend .lx{background:var(--panel);border:1px dashed var(--muted)}
 .navbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;position:sticky;top:-10px;z-index:3;background:var(--panel);padding:4px 0}
-.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.74rem;color:var(--muted);align-items:center}
+.legend{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:.74rem;color:var(--muted);align-items:center}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px;border:1px solid}
 .legend .lc{background:var(--cons-bg);border-color:var(--cons-line)} .legend .lv{background:var(--vow-bg);border-color:var(--vow-line)} .legend .ln{background:var(--key);border-color:var(--line)}
 .slot input.novow{border-color:var(--warn);border-width:2px;background:var(--warn-soft)}
@@ -169,8 +177,8 @@ kbd{font-family:var(--ui);font-size:.7rem;border:1px solid var(--line);border-bo
 <body>
 <div class="app">
   <header class="panel bar">
-    <h1>華語 IPA 轉寫鍵盤</h1>
-    <a href="manual.html" target="_blank" rel="noopener" style="font-size:.85rem;color:var(--accent);margin:0 8px 6px 0;white-space:nowrap">📖 使用手冊</a>
+    <div class="brand"><h1>華語 IPA 轉寫鍵盤</h1>
+    <a href="manual.html" target="_blank" rel="noopener" style="font-size:.85rem;color:var(--accent);white-space:nowrap">📖 使用手冊</a></div>
     <label class="f" for="code">錄音代碼<input id="code" placeholder="例如 K7QM" autocomplete="off" maxlength="12"></label>
     <label class="f" for="task">作業<select id="task"><option value="看圖說故事">看圖說故事</option><option value="13詞">13 詞</option></select></label>
     <label class="f" for="rater">轉錄者<select id="rater"><option value="乙">乙</option><option value="甲">甲</option><option value="丙">丙</option></select></label>
@@ -230,14 +238,15 @@ kbd{font-family:var(--ui);font-size:.7rem;border:1px solid var(--line);border-bo
         <button class="pbtn" id="navPrev" type="button">← 上一字</button>
         <button class="pbtn" id="navNext" type="button">下一字 →</button>
         <button class="pbtn" id="navRow" type="button">下一句 ↵</button>
-        <button class="pbtn" id="navDel" type="button">⌫ 刪一個符號</button>
-        <label class="chk"><input type="checkbox" id="touchMode">觸控模式（不跳出系統鍵盤）</label>
+        <button class="pbtn" id="navDel" type="button">⌫ 刪符號</button>
+        <label class="chk" title="點格子時不跳出系統鍵盤（iPad 用）"><input type="checkbox" id="touchMode">觸控模式</label>
+        <span class="moretg"><button class="pbtn" id="tgDia" type="button" aria-expanded="false">附加符號</button><button class="pbtn" id="tgOth" type="button" aria-expanded="false">其他子音</button></span>
       </div>
-      <div class="legend"><span><i class="lc"></i>子音</span><span><i class="lm"></i><b style="color:var(--med-ink)">介音</b></span><span><i class="lv"></i>華語母音</span><span><i class="lx"></i>非華語母音（替代／扭曲時用）</span><span><i class="ln"></i>附加符號與標記</span><span>IPA 格變橘色＝這個字還沒有母音</span></div>
+      <div class="legend"><span><i class="lc"></i>子音</span><span><i class="lm"></i><b style="color:var(--med-ink)">介音</b></span><span><i class="lv"></i>華語母音</span><span><i class="lx"></i>非華語母音</span><span><i class="ln"></i>標記</span><span>｜IPA 格變橘色＝還沒有母音</span></div>
       <div class="group cons" id="g-cons"></div>
       <div class="split"><div class="group" id="g-vow"></div><div class="side"><div class="group" id="g-med"></div><div class="group" id="g-fin"></div><div class="group" id="g-mark"></div></div></div>
-      <div class="group" id="g-dia"></div>
-      <div class="group" id="g-oth"></div>
+      <div class="group more" id="g-dia"></div>
+      <div class="group more" id="g-oth"></div>
     </section>
   </main>
 </div>
@@ -250,7 +259,7 @@ const G=[
   ["p","ㄅ"],["pʰ","ㄆ"],["m","ㄇ"],["f","ㄈ"],["t","ㄉ"],["tʰ","ㄊ"],["n","ㄋ"],["l","ㄌ"],
   ["k","ㄍ"],["kʰ","ㄎ"],["x","ㄏ"],["tɕ","ㄐ"],["tɕʰ","ㄑ"],["ɕ","ㄒ"],["tʂ","ㄓ"],["tʂʰ","ㄔ"],
   ["ʂ","ㄕ"],["ʐ","ㄖ"],["ts","ㄗ"],["tsʰ","ㄘ"],["s","ㄙ"]]},
- {t:"母音",n:"左前右後、上高下低；成對者左展右圓；橘色＝華語母音，灰色虛線＝非華語母音",chart:1,k:[
+ {t:"母音",n:"左前右後、上高下低；成對者左展右圓",chart:1,k:[
   // [符號, 說明, 高度 0=高 1=低, 前後 0=前 0.5=央 1=後, 偏移 -1展/+1圓/0單獨, 注音]
   ["i","前高展",0,0,-1,"ㄧ"],["y","前高圓",0,0,1,"ㄩ"],["ɨ","央高展",0,.5,-1],["ʉ","央高圓",0,.5,1],["ɯ","後高展",0,1,-1],["u","後高圓",0,1,1,"ㄨ"],
   ["ɪ","次高前展",.17,.16,-1],["ʏ","次高前圓",.17,.16,1],["ʊ","次高後圓",.17,.84,0],
@@ -259,7 +268,7 @@ const G=[
   ["ɛ","前半低展",.667,0,-1,"ㄝ"],["œ","前半低圓",.667,0,1],["ɜ","央半低展",.667,.5,-1],["ɞ","央半低圓",.667,.5,1],["ʌ","後半低展",.667,1,-1],["ɔ","後半低圓",.667,1,1],
   ["æ","次低前",.835,.05,0],["ɐ","次低央",.835,.5,0],
   ["a","前低展",1,0,-1,"ㄚ"],["ɶ","前低圓",1,0,1],["ɑ","後低展",1,1,-1,"ㄤ的 a"],["ɒ","後低圓",1,1,1]]},
- {t:"介音",n:"聲母後、主要母音前，別漏打！",k:[["j","介音 ㄧ"],["w","介音 ㄨ"],["ɥ","介音 ㄩ"]]},
+ {t:"介音",n:"",k:[["j","介音 ㄧ"],["w","介音 ㄨ"],["ɥ","介音 ㄩ"]]},
  {t:"其他韻母成分",n:"捲舌元音、空韻與鼻韻尾",k:[
   ["ɚ","ㄦ"],["ɿ","空韻（ㄗㄘㄙ）"],["ʅ","空韻（ㄓㄔㄕㄖ）"],["n","韻尾 n"],["ŋ","韻尾 ng"]]},
  {t:"其他子音",n:"常見替代、扭曲與非華語音",k:[
@@ -305,6 +314,10 @@ G.forEach(g=>{const d=$(slot[g.t]);if(!d)return;
       k.classList.add('vk');if(zy)k.classList.add('zh');k.style.left='calc('+(x*100)+'% + '+side+' * var(--off))';k.style.top=(3+h*94)+'%';ks.appendChild(k)});}
   else g.k.forEach(([s,z,c])=>{const k=mk(s,z,!!c),c2=cls(g.t,s);if(c2)k.classList.add(c2);ks.appendChild(k)});
 });
+function more(id,btn){const g=$(id),open=!g.classList.contains('open');document.querySelectorAll('.group.more').forEach(x=>x.classList.remove('open'));document.querySelectorAll('.moretg .pbtn').forEach(x=>x.setAttribute('aria-expanded','false'));if(open){g.classList.add('open');btn.setAttribute('aria-expanded','true')}}
+['g-dia','g-oth'].forEach(id=>{const g=$(id),x=document.createElement('button');x.type='button';x.className='x';x.textContent='✕';x.title='關閉';x.addEventListener('mousedown',e=>e.preventDefault());x.addEventListener('click',()=>more(id,$(id==='g-dia'?'tgDia':'tgOth')));g.querySelector('h2').appendChild(x)});
+$('tgDia').addEventListener('mousedown',e=>e.preventDefault());$('tgOth').addEventListener('mousedown',e=>e.preventDefault());
+$('tgDia').addEventListener('click',e=>more('g-dia',e.currentTarget));$('tgOth').addEventListener('click',e=>more('g-oth',e.currentTarget));
 function cur(){return lastIp&&document.body.contains(lastIp)?lastIp:null}
 function move(d){const all=[...document.querySelectorAll('.slot input')];const c=cur();let n=c?all.indexOf(c)+d:0;if(all[n]){all[n].focus();all[n].scrollIntoView({block:'nearest'})}}
 function insert(s){
