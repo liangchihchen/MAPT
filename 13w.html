@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13 詞構音概估｜IPA 登打鍵盤</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121816);--ink:light-dark(#2b2f2d,#e4e9e6);--mute:light-dark(#62706a,#a3b0aa);--acc:light-dark(#3a7d5d,#8fd0ae);--soft:light-dark(#f1f7f3,#1b2621);--line:light-dark(#dfe6e2,#2c3832);--red:#d9480f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 "Huninn","jf-openhuninn-2.0","Yuanti TC","Yuanti SC","DFYuanMedium-B5","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--acc)}html{scroll-padding-top:calc(var(--hh,100px) + 16px);scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px}
+</style>
+</head><body>
+<style>
+.wrap{max-width:1700px}
+header.top{border-bottom:1px solid var(--line);background:var(--soft)}
+header.top .in{max-width:1700px;margin:0 auto;padding:6px 20px}
+header.top h1{margin:0;font-size:20px;color:var(--acc)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+.bar input{font-size:18px;padding:5px 10px;border:1px solid var(--line);border-radius:6px;width:170px}
+.btn{font:inherit;font-size:15px;padding:6px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+.btn.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+.score{font-size:18px;font-weight:700;margin-left:auto}
+.main{display:flex;gap:18px;align-items:flex-start}
+.words{flex:0 0 46%;display:flex;flex-direction:column;gap:3px}
+.w{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:3px 8px}
+.w.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset;background:#f7fbf8}
+.w h3{margin:0;font-size:16px;width:86px;flex:0 0 86px}
+.t{display:flex;gap:6px}
+.cell{display:flex;align-items:center;gap:4px}
+.cell small{font-size:12px;color:var(--mute);line-height:1.1;text-align:center;width:28px}
+.cell input{width:60px;height:32px;text-align:center;font-size:17px;border:1px solid var(--line);border-radius:6px;font-family:"Doulos SIL","Charis SIL","Gentium Plus","Noto Sans",sans-serif;background:#f3faf5}
+.cell input.err{background:#fdecec;border-color:#e0a0a0}
+.cell input:focus{outline:3px solid var(--acc);outline-offset:1px}
+.pad{flex:1;position:sticky;top:8px;border-left:2px solid var(--line);padding-left:14px}
+.pad .row{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 10px;align-items:center}
+.pad .row b{width:100%;font-size:14px;color:var(--mute)}
+.k{font-family:"Doulos SIL","Charis SIL","Gentium Plus","Noto Sans",sans-serif;font-size:18px;min-width:48px;height:42px;border-radius:8px;border:1px solid var(--line);background:var(--soft);cursor:pointer}
+.k.sp{background:#fff4dc}
+.note{font-size:13px;color:var(--mute);margin:0 0 6px}
+button.k.mode{min-width:120px;font-family:inherit;font-size:16px}
+button.k.onm{background:var(--acc);color:#fff;border-color:var(--acc)}
+.k{padding:0 8px}
+#msg{font-size:14px;color:var(--acc);min-height:1.2em}
+</style>
+<header class="top"><div class="in"><small>MAPT 臨床研究｜評估當天登打用</small><h1>13 詞構音概估 IPA 登打鍵盤</h1></div></header>
+<main class="wrap">
+<div class="bar">
+ <label>個案編號 <input id="code" placeholder="20270107_2" autocomplete="off"></label>
+ <button class="btn pri" id="copy">複製這一列（貼到 Excel）</button>
+ <button class="btn" id="clear">清空，換下一位</button>
+ <span class="score" id="score">正確 37／37</span>
+</div>
+<p class="note">說對留空（綠色）；說錯點格子，再按右邊鍵盤選實際發音，或 × 只標錯誤。多說了音（添加）：先開「添加音」，再依序按，例如 t＋ɚ＝tɚ。資料只存在這個畫面，不會上傳；關掉頁面就清除。</p>
+<div id="msg"></div>
+<div class="main"><div class="words" id="words"></div><div class="pad" id="pad"></div></div>
+</main>
+<script>
+const T=[["1.蘋果", "ㄆ", "pʰ"], ["1.蘋果", "ㄥ", "iŋ"], ["1.蘋果", "ㄍ", "k"], ["2.牛奶", "ㄋ", "n"], ["2.牛奶", "ㄞ", "ai"], ["3.香蕉", "ㄒ", "ɕ"], ["3.香蕉", "ㄤ", "aŋ"], ["3.香蕉", "ㄐ", "tɕ"], ["4.報紙", "ㄅ", "p"], ["4.報紙", "ㄓ", "tʂ"], ["5.手套", "ㄕ", "ʂ"], ["5.手套", "ㄡ", "ou"], ["5.手套", "ㄊ", "tʰ"], ["5.手套", "ㄠ", "au"], ["6.耳朵", "ㄦ", "ɚ"], ["6.耳朵", "ㄛ", "o"], ["7.蝴蝶", "ㄏ", "x"], ["7.蝴蝶", "ㄉ", "t"], ["7.蝴蝶", "ㄝ", "e"], ["8.雨傘", "ㄩ", "y"], ["8.雨傘", "ㄙ", "s"], ["8.雨傘", "ㄢ", "an"], ["9.草莓", "ㄘ", "tsʰ"], ["9.草莓", "ㄇ", "m"], ["10.機器人", "ㄑ", "tɕʰ"], ["10.機器人", "ㄧ", "i"], ["10.機器人", "ㄖ", "ʐ"], ["10.機器人", "ㄣ", "ən"], ["11.老虎", "ㄌ", "l"], ["11.老虎", "ㄨ", "u"], ["12.卡車", "ㄎ", "kʰ"], ["12.卡車", "ㄚ", "a"], ["12.卡車", "ㄔ", "tʂʰ"], ["12.卡車", "ㄜ", "ɤ"], ["13.肥皂", "ㄈ", "f"], ["13.肥皂", "ㄟ", "ei"], ["13.肥皂", "ㄗ", "ts"]];
+const SP=[['×','錯誤'],['Ø','省略'],['D','扭曲']];
+const C='p pʰ m f t tʰ n l k kʰ x tɕ tɕʰ ɕ tʂ tʂʰ ʂ ʐ ts tsʰ s ʔ j w ɥ ŋ'.split(' ');
+const V='a o ɤ e ɛ ə i u y ɚ ɿ ʅ ai ei au ou an ən aŋ əŋ in iŋ uŋ'.split(' ');
+const D='ʰ ː ̃ ̪ ̺ ̻ ̟ ̠ ʲ ʷ'.split(' ');
+const wrap=document.getElementById('words');let inputs=[],cur=0;
+const groups={};T.forEach((t,i)=>{(groups[t[0]]=groups[t[0]]||[]).push([i,t])});
+for(const [w,arr] of Object.entries(groups)){const d=document.createElement('div');d.className='w';d.innerHTML='<h3>'+w+'</h3><div class="t"></div>';
+ arr.forEach(([i,t])=>{const c=document.createElement('div');c.className='cell';c.innerHTML='<small>'+t[1]+'<br>'+t[2]+'</small>';const inp=document.createElement('input');inp.dataset.i=i;inp.setAttribute('aria-label',w+' '+t[1]);
+  inp.addEventListener('focus',()=>{cur=i;document.querySelectorAll('.w').forEach(x=>x.classList.remove('on'));d.classList.add('on')});inp.addEventListener('input',upd);c.appendChild(inp);d.querySelector('.t').appendChild(c);inputs[i]=inp});wrap.appendChild(d)}
+const pad=document.getElementById('pad');
+function row(label,keys,cls,fn){const r=document.createElement('div');r.className='row';r.innerHTML='<b>'+label+'</b>';keys.forEach(k=>{const b=document.createElement('button');b.className='k '+(cls||'');b.textContent=Array.isArray(k)?k[0]:k;if(Array.isArray(k))b.title=k[1];b.onmousedown=e=>e.preventDefault();b.onclick=()=>fn(b.textContent);r.appendChild(b)});pad.appendChild(r)}
+let app=false;
+function set(v,adv){if(app&&v!==''){inputs[cur].value+=v;upd();inputs[cur].focus();return}
+ inputs[cur].value=v;upd();if(adv&&cur<36){inputs[cur+1].focus()}else inputs[cur].focus()}
+const tools=document.createElement('div');tools.className='row';tools.innerHTML='<b>輸入方式</b>';
+const tg=document.createElement('button');tg.className='k mode';tg.textContent='添加音：關';tg.title='開啟後按鍵會接在格子內容後面、不跳格（例如 ɚ 說成 tɚ）';
+tg.onmousedown=e=>e.preventDefault();tg.onclick=()=>{app=!app;tg.textContent='添加音：'+(app?'開':'關');tg.classList.toggle('onm',app);inputs[cur].focus()};
+const bk=document.createElement('button');bk.className='k';bk.textContent='⌫ 刪一個';bk.onmousedown=e=>e.preventDefault();
+bk.onclick=()=>{const x=inputs[cur];x.value=Array.from(x.value).slice(0,-1).join('');upd();x.focus()};
+const nx=document.createElement('button');nx.className='k';nx.textContent='下一格 →';nx.onmousedown=e=>e.preventDefault();
+nx.onclick=()=>{if(cur<36)inputs[cur+1].focus()};
+tools.append(tg,bk,nx);pad.appendChild(tools);
+row('對／標記',[['✓','說對（清空）']].concat(SP),'sp',k=>set(k==='✓'?'':k,true));
+row('子音',C,'',k=>set(k,true));row('元音韻母',V,'',k=>set(k,true));
+row('附加符號',D,'',k=>{inputs[cur].value+=k;upd();inputs[cur].focus()});
+function upd(){let n=0;inputs.forEach(x=>{const e=x.value.trim()!=='';x.classList.toggle('err',e);if(!e)n++});document.getElementById('score').textContent='正確 '+n+'／37'}
+document.getElementById('copy').onclick=async()=>{const line=inputs.map(x=>x.value.trim()).join('\t');try{await navigator.clipboard.writeText(line);msg('已複製。到 Excel「13詞概估」'+(code.value||'這位孩子')+' 那一列的 B 欄貼上。')}catch(e){msg('無法自動複製，請改用 Ctrl+C')}};
+document.getElementById('clear').onclick=()=>{{inputs.forEach(x=>x.value='');code.value='';upd();inputs[0].focus();msg('已清空')}};
+const code=document.getElementById('code');function msg(t){document.getElementById('msg').textContent=t}
+inputs[0].focus();upd();
+</script>
+</body></html>
