@@ -477,8 +477,62 @@ rows=[{t:'A',spk:'E',text:'（範例）小豬在做什麼？',ctx:'E 指著第 1
       {t:'C',text:'他在跳水坑',ipa:['tʰa','tsai','tʰjau','ʂwei','kʰəŋ'],code:'有效',ctx:'（範例，按「清空」後開始）'},
       {t:'C',text:'(媽媽)媽媽××',ipa:['ma','ma','ma','ma','X','X'],code:'無效：不清晰',ctx:''}];
 render();
+window.__clsa={get rows(){return rows},parse:parse};
 })();
 </script>
 
+
+<style>
+.slot .fb{display:block;font-size:11.5px;line-height:1.25;min-height:14px;text-align:center;white-space:nowrap}
+.slot.pok input{border-color:#2e8b57!important;background:#e8f6ee!important}
+.slot.pbad input{border-color:#c0392b!important;background:#fdecec!important}
+.slot.pbad .fb{color:#b03a2e;font-weight:600}.slot.pok .fb{color:#2e8b57}.slot.pna .fb{color:#999}
+#pmBar{display:none;margin:6px 0;padding:6px 10px;border:2px solid #2e8b57;border-radius:8px;font-size:14px;background:#f3faf5}
+</style>
+<input type="file" id="pmFile" accept=".csv" multiple hidden>
+<script>
+(function(){
+const PI=['tʂʰ','tɕʰ','tsʰ','pʰ','tʰ','kʰ','tʂ','tɕ','ts','p','t','k','m','f','n','l','x','ɕ','ʂ','ʐ','s','ʔ','h','z','ŋ'];
+const RIMES=new Set(['a','o','ɤ','e','ai','ei','au','ou','an','ən','aŋ','əŋ','uŋ','i','u','y','ɚ','ɿ','ʅ','in','iŋ']);
+const GL={i:'i',j:'i',u:'u',w:'u',y:'y','ɥ':'y'},DR={'tʂ':'ts','tʂʰ':'tsʰ','ʂ':'s'},UN=['聲母','介音','韻母'];
+function nr(x,g){x=x.replace(/ɑ/g,'a').replace(/oŋ/g,'uŋ');if((g==='i'||g==='y')&&(x==='ɛn'||x==='en'))x='an';if(x==='ɛ')x='e';if(x==='ə')x='ɤ';if(g==='i'&&x==='u')x='ou';if(g==='u'&&x==='i')x='ei';if((g==='u'||g==='y')&&x==='n')x='ən';return x}
+function ptok(tok){let t=tok.normalize('NFC').replace(/ɑ/g,'a').replace(/[ˊˇˋ˙0-9\.]/g,'');let ini='';for(const p of PI){if(t.startsWith(p)){ini=p;t=t.slice(p.length);break}}if(ini==='h')ini='x';
+ if(t.startsWith('iəŋ'))return[ini,'','iŋ'];if(t.startsWith('iən'))return[ini,'','in'];if(RIMES.has(nr(t,'')))return[ini,'',nr(t,'')];
+ const a=Array.from(t);if(a.length>1&&GL[a[0]]){const g=GL[a[0]];return[ini,g,nr(a.slice(1).join(''),g)]}return[ini,'',t]}
+function cmp(T,P){const[ti,tg,tr]=T,[pi,pg,pr]=P;const a=['','',''];if(ti)a[0]=(pi===ti||DR[ti]===pi)?'':(pi||'Ø');if(tg)a[1]=(pg===tg||(tg==='i'&&pg==='y'&&tr==='uŋ'))?'':(pg||'Ø');
+ if(pr===tr)a[2]='';else if(tr==='ʅ'&&pr==='ɿ'&&(pi===DR[ti]||pi===ti))a[2]='';else if(['p','pʰ','m','f'].includes(ti)&&tr==='əŋ'&&pr==='uŋ')a[2]='';else a[2]=pr||'Ø';return a}
+function csv(t){t=t.replace(/^\uFEFF/,'');const R=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){r.push(f);f=''}else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;r.push(f);R.push(r);r=[];f=''}else f+=c}if(f!==''||r.length){r.push(f);R.push(r)}return R}
+let KEY=null,T=null;
+const btn=document.createElement('button');btn.className='btn';btn.type='button';btn.id='pmBtn';btn.textContent='練習模式：載入答案';btn.title='只用於評分人員訓練的練習錄音（練習 1）';
+const cp=document.getElementById('copyTsv');cp.parentNode.insertBefore(btn,cp);
+const bar=document.createElement('div');bar.id='pmBar';document.getElementById('rows').insertAdjacentElement('beforebegin',bar);
+btn.onclick=()=>{if(KEY){KEY=null;bar.style.display='none';btn.textContent='練習模式：載入答案';clear();return}document.getElementById('pmFile').click()};
+document.getElementById('pmFile').onchange=async e=>{const fs=[...e.target.files].sort((a,b)=>a.name.localeCompare(b.name,'zh-Hant',{numeric:true}));if(!fs.length)return;KEY=[];
+ for(const f of fs){const R=csv(await f.text());const st=R.findIndex(r=>String(r[0]).includes('序號'));R.slice(st+1).forEach(r=>{if(!r[0])return;KEY.push({no:r[0],ch:r[2],na:String(r[3]||'').trim().toUpperCase()==='N',T:[r[4],r[5],r[6]].map(x=>(x||'').trim()),A:[r[7],r[8],r[9]].map(x=>(x||'').trim()),ref:(r[10]||'').trim()})})}
+ if(!KEY.some(k=>k.A.some(Boolean)||k.ref)){alert('這個檔案沒有答案，無法用練習模式');KEY=null;return}
+ btn.textContent='關閉練習模式';bar.style.display='block';e.target.value='';run()};
+function clear(){document.querySelectorAll('.slot').forEach(l=>{l.classList.remove('pok','pbad','pna');const f=l.querySelector('.fb');if(f)f.remove()})}
+function align(a,b){const n=a.length,m=b.length;const D=Array.from({length:n+1},()=>new Int16Array(m+1));for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)D[i][j]=a[i]===b[j]?D[i+1][j+1]+1:Math.max(D[i+1][j],D[i][j+1]);
+ const map=new Array(n).fill(-1);let i=0,j=0;while(i<n&&j<m){if(a[i]===b[j]){map[i]=j;i++;j++}else if(D[i+1][j]>=D[i][j+1])i++;else j++}return map}
+function run(){if(!KEY)return;clear();const seq=[];
+ document.querySelectorAll('#rows .row.c').forEach(d=>{const r=window.__clsa.rows[+d.dataset.i];if(!r)return;const p=window.__clsa.parse(r.text);const labs=d.querySelectorAll('.slot');p.forEach((s,k)=>{if(s.rep||s.unk)return;seq.push({ch:s.ch,lab:labs[k],tok:(r.ipa[k]||'').trim()})})});
+ const kk=KEY.filter(k=>/[㐀-鿿豈-﫿]/.test(k.ch));const map=align(seq.map(s=>s.ch),kk.map(k=>k.ch));
+ let uN=0,uA=0,done=0,okS=0;
+ seq.forEach((s,i)=>{const lab=s.lab;if(!lab)return;const fb=document.createElement('span');fb.className='fb';lab.appendChild(fb);const j=map[i];
+  if(j<0){fb.textContent='';return}const k=kk[j];
+  if(k.na){lab.classList.add('pna');fb.textContent='不計分';return}
+  if(!s.tok||s.tok==='?'||s.tok==='X')return;
+  const inp=lab.querySelector('input');if(inp===document.activeElement)return;
+  done++;const rA=cmp(k.T,ptok(s.tok));const bad=[0,1,2].filter(u=>k.T[u]&&rA[u]!==k.A[u]);
+  [0,1,2].forEach(u=>{if(k.T[u]){uN++;if(rA[u]===k.A[u])uA++}});
+  if(!bad.length){lab.classList.add('pok');fb.textContent='✓';okS++}
+  else{lab.classList.add('pbad');const RP=k.ref?ptok(k.ref):null,MP=ptok(s.tok);fb.innerHTML='參考 '+(k.ref||'?')+'<br>'+bad.map(u=>UN[u]).join('、');lab.title=bad.map(u=>UN[u]+'：參考記「'+(RP?(RP[u]||'無'):(k.A[u]||'對'))+'」（'+(k.A[u]?'算錯':'算對')+'），你記「'+(MP[u]||'無')+'」（'+(rA[u]?'算錯':'算對')+'）').join('；')+'｜目標 '+k.T.filter(Boolean).join(' ')}});
+ bar.innerHTML='<b>練習模式</b>｜已比對 '+done+' 個音節，正確 '+okS+' 個｜逐點一致率 <b>'+(uN?(uA/uN*100).toFixed(1)+'%':'—')+'</b>（達標 85%）｜紅色＝跟答案不一樣，滑鼠移上去看差在哪個單位；綠色＝一致。按「關閉練習模式」就不再顯示。'}
+let tm;const later=()=>{clearTimeout(tm);tm=setTimeout(run,350)};
+document.addEventListener('focusout',e=>{if(KEY&&e.target.closest&&e.target.closest('#rows'))later()});
+document.addEventListener('input',e=>{if(KEY&&e.target.classList&&e.target.classList.contains('hz'))later()});
+new MutationObserver(()=>{if(KEY&&!document.querySelector('.slot .fb'))later()}).observe(document.getElementById('rows'),{childList:true});
+})();
+</script>
 </body>
 </html>
