@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>主講人：轉寫一致性檢核</title>
+<title>轉寫一致性檢核</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
@@ -52,41 +52,90 @@ audio{width:100%;margin:4px 0 8px}
 .res{border:2px solid var(--acc);border-radius:8px;padding:8px 12px;margin:8px 0;font-size:15px}
 table.rep{border-collapse:collapse;margin:8px 0;font-size:15px} table.rep th,table.rep td{border:1px solid var(--line);padding:5px 10px;text-align:center} table.rep th{background:var(--soft)}
 .ok{color:#1e7b45;font-weight:700} .ng{color:#b03a2e;font-weight:700}
+
+@media (max-width:900px){
+ header.top h1{font-size:18px}
+ .bar{flex-direction:column;align-items:stretch;gap:6px}
+ .bar label{display:flex;flex-direction:column;font-size:15px}
+ .bar input[type=text]{width:100%}
+ .bar .btn{width:100%}
+ .note{display:none}
+ .main{flex-direction:column}
+ #list{flex:none;width:100%;max-height:none;border:none}
+ .words{flex:none;width:100%}
+ body{padding-bottom:48vh}
+ .pad{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:20;background:var(--bg);border-left:none;border-top:2px solid var(--acc);padding:6px 8px calc(6px + env(safe-area-inset-bottom));max-height:46vh;overflow-y:auto;box-shadow:0 -4px 12px rgba(0,0,0,.15)}
+ .pad .row{gap:4px;margin:2px 0 6px}
+ .pad .row b{font-size:12px}
+ .k{min-width:40px;height:42px;font-size:17px;padding:0 6px}
+ .k.mode{min-width:96px;font-size:14px}
+ audio{margin:2px 0 4px}
+ input.u{width:54px;height:36px;font-size:17px}
+ table.sy td{padding:3px 2px}
+ .score{margin-left:0}
+ .w{flex-wrap:wrap} .w h3{width:auto;flex:none}
+}
 </style>
-<header class="top"><div class="in"><small><a href="training.html">← 訓練教材</a><a href="practice.html">練習頁</a></small><h1>主講人：轉寫一致性檢核</h1></div></header>
+<header class="top"><div class="in"><small><a href="training.html">← 訓練教材</a><a href="index.html">轉寫網頁</a><a href="manual.html">操作手冊</a></small><h1>轉寫一致性檢核（練習對答案／主講人比對）</h1></div></header>
 <main class="wrap">
-<div class="bar"><label>① 答案檔（含答案的題目檔） <input type="file" id="fk" accept=".csv"></label>
-<label>② 學員匯出檔（可多選） <input type="file" id="fr" accept=".csv" multiple></label></div>
-<p class="note">檔案只在這台電腦上讀取，不會上傳。一致率：每個目標單位（聲母、介音、韻母）比對答案與學員，兩者都留空或符號相同＝一致；達標 ≥ 85%。</p>
+<p class="note" style="display:block">用法：先在 <a href="index.html">轉寫網頁</a> 轉寫練習錄音，按「複製為 CLSA 表格（貼到 Excel）」。學員自我檢核：把複製的內容直接貼到下方②。主講人：可以貼上，或選學員寄回的 Excel。檔案只在這台電腦上讀取，不會上傳。</p>
+<div class="bar" style="flex-direction:column;align-items:stretch">
+<label>① 答案檔（CSV，可多選，例如 練習1_第1段.csv～第4段.csv） <input type="file" id="fk" accept=".csv" multiple></label>
+<label>② 學員轉寫（從轉寫網頁「複製為 CLSA 表格」後貼上）<textarea id="paste" rows="5" style="width:100%;font-size:14px" placeholder="在這裡貼上"></textarea></label>
+<label>或選學員寄回的檔案（.xlsx／.csv／.tsv，可多選） <input type="file" id="fr" accept=".xlsx,.csv,.tsv,.txt" multiple></label>
+<button class="btn pri" id="go">開始比對</button>
+</div>
 <div id="out"></div>
-</main><script>
-const C='p pʰ m f t tʰ n l k kʰ x tɕ tɕʰ ɕ tʂ tʂʰ ʂ ʐ ts tsʰ s ʔ j w ɥ ŋ'.split(' ');
-const V='a o ɤ e ɛ ə i u y ɚ ɿ ʅ ai ei au ou an ən aŋ əŋ in iŋ uŋ'.split(' ');
-const D='ʰ ː ̃ ̪ ̺ ̻ ̟ ̠ ʲ ʷ'.split(' ');
-
-function parseCSV2(t){return parseCSV(t)}
-function parseCSV(t){t=t.replace(/^\uFEFF/,'');const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){row.push(f);f=''}else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}if(f!==''||row.length){row.push(f);rows.push(row)}return rows.filter(r=>r.some(x=>x.trim()!==''))}
-function toCSV(rows){return '\uFEFF'+rows.map(r=>r.map(v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n')}
-function tsec(s){s=String(s||'').trim();if(!s)return null;if(s.includes(':')){const p=s.split(':').map(Number);return p.length==3?p[0]*3600+p[1]*60+p[2]:p[0]*60+p[1]}const n=Number(s);return isNaN(n)?null:n}
-function readItems(rows){// header row detected by 序號
- let st=rows.findIndex(r=>String(r[0]).includes('序號'));const data=rows.slice(st+1);
- return data.map(r=>({no:r[0],t:r[1],ch:r[2],na:String(r[3]||'').trim().toUpperCase()==='N',tg:[r[4]||'',r[5]||'',r[6]||''].map(x=>x.trim()),key:[r[7],r[8],r[9]].map(x=>(x??'').trim()),hasKey:r.length>7})).filter(x=>x.ch||x.tg.some(Boolean))}
-function score(items,get){// get(i,k) -> rater value; returns stats vs key and self
- let cN=0,cK=0,cR=0,vN=0,vK=0,vR=0,uN=0,uA=0,syl=0,mism=[];
- items.forEach((it,i)=>{if(it.na||!it.ch)return;syl++;[0,1,2].forEach(k=>{if(!it.tg[k])return;const kv=it.key[k]||'',rv=(get(i,k)||'').trim();uN++;if(kv===rv)uA++;else mism.push({i,k,kv,rv});if(k===0){cN++;if(!kv)cK++;if(!rv)cR++}else{vN++;if(!kv)vK++;if(!rv)vR++}})});
- const p=(a,b)=>b?a/b:null;return{syl,uN,uA,agree:p(uA,uN),pccK:p(cK,cN),pccR:p(cR,cN),pvcK:p(vK,vN),pvcR:p(vR,vN),mism}}
-const pct=x=>x==null?'—':(x*100).toFixed(1)+'%';
-const UN=['聲母','介音','韻母'];
-
-let items=[];
-document.getElementById('fk').onchange=async e=>{const f=e.target.files[0];if(!f)return;items=readItems(parseCSV(await f.text()));run()};
-let raters=[];
-document.getElementById('fr').onchange=async e=>{raters=[];for(const f of e.target.files){const rows=parseCSV(await f.text());const who=(rows.find(r=>r[0]==='代號')||[,''])[1];const st=rows.findIndex(r=>r[0]==='序號');const m={};rows.slice(st+1).forEach(r=>m[String(r[0]).trim()]=[r[2],r[3],r[4]].map(x=>(x||'').trim()));raters.push({name:f.name,who,m})}run()};
-function run(){const O=document.getElementById('out');if(!items.length){O.innerHTML='<p>請先選答案檔。</p>';return}
- let warn=items.some(it=>it.key.some(Boolean))?'':'<p class="ng">這個檔案沒有答案欄（H–J 欄），請選含答案的版本。</p>';
- let h='<table class="rep"><tr><th>學員</th><th>檔案</th><th>可分析音節</th><th>比對單位</th><th>一致率</th><th>結果</th><th>學員 PCC</th><th>答案 PCC</th><th>學員 PVC</th><th>答案 PVC</th><th>聲母／介音／韻母 不一致</th></tr>';
- const det=[];raters.forEach(r=>{const s=score(items,(i,k)=>(r.m[String(items[i].no).trim()]||[])[k]);const by=[0,1,2].map(k=>s.mism.filter(m=>m.k===k).length);
-  h+='<tr><td>'+r.who+'</td><td>'+r.name+'</td><td>'+s.syl+'</td><td>'+s.uN+'</td><td><b>'+pct(s.agree)+'</b></td><td class="'+(s.agree>=.85?'ok':'ng')+'">'+(s.agree>=.85?'達標':'未達標')+'</td><td>'+pct(s.pccR)+'</td><td>'+pct(s.pccK)+'</td><td>'+pct(s.pvcR)+'</td><td>'+pct(s.pvcK)+'</td><td>'+by.join('／')+'</td></tr>';
-  det.push('<h3>'+r.who+'：不一致清單（'+s.mism.length+'）</h3><table class="rep"><tr><th>序號</th><th>字</th><th>單位</th><th>目標</th><th>答案</th><th>學員</th></tr>'+s.mism.map(m=>'<tr><td>'+items[m.i].no+'</td><td>'+items[m.i].ch+'</td><td>'+UN[m.k]+'</td><td>'+items[m.i].tg[m.k]+'</td><td>'+(m.kv||'（對）')+'</td><td>'+(m.rv||'（對）')+'</td></tr>').join('')+'</table>')});
- O.innerHTML=warn+h+'</table>'+(raters.length?det.join(''):'<p>再選學員匯出檔。</p>')}
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+function parseCSV(t){t=t.replace(/^\uFEFF/,'');const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){row.push(f);f=''}else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}if(f!==''||row.length){row.push(f);rows.push(row)}return rows}
+const PI=(()=>{const B=['tʂ','tɕ','ts','dz','dʒ','tʃ','dʑ','ʈ','v','ɡ','ɣ','ɬ','ħ','ŋ','ɟ','ʟ','ʑ','ʁ','ʕ','ɦ','r','ʃ','z','ɻ','ɢ','t','ɲ','ɹ','k','b','l','ʐ','f','ʎ','ʝ','x','ɱ','p','ʍ','ɽ','g','m','ɫ','ɾ','ʔ','ç','ʙ','ⱱ','ɰ','ɕ','c','ɳ','ʒ','ð','β','ɖ','q','ɭ','ɮ','ɴ','ʋ','h','χ','ɸ','ʀ','d','ʂ','s','n','θ'];const o=[];B.forEach(b=>{o.push(b+'ʰ')});return o.concat(B)})();
+const RIMES=new Set(['a','o','ɤ','e','ai','ei','au','ou','an','ən','aŋ','əŋ','uŋ','i','u','y','ɚ','ɿ','ʅ','in','iŋ']);
+const GL={i:'i',j:'i',u:'u',w:'u',y:'y','ɥ':'y'};
+const DR={'tʂ':'ts','tʂʰ':'tsʰ','ʂ':'s'};
+function nr(x,g){x=x.replace(/ɑ/g,'a').replace(/oŋ/g,'uŋ');if((g==='i'||g==='y')&&(x==='ɛn'||x==='en'))x='an';if(x==='ɛ')x='e';if(x==='ə')x='ɤ';
+ if(g==='i'&&x==='u')x='ou';if(g==='u'&&x==='i')x='ei';if((g==='u'||g==='y')&&x==='n')x='ən';return x}
+function ptok(tok){let t=tok.normalize('NFC').replace(/ɑ/g,'a').replace(/'/g,'ʰ').replace(/[ˊˇˋ˙0-9\.]/g,'');let ini='';
+ for(const p of PI){if(t.startsWith(p)){ini=p;t=t.slice(p.length);break}} if(ini==='h')ini='x';
+ if(t.startsWith('iəŋ'))return[ini,'','iŋ'];if(t.startsWith('iən'))return[ini,'','in'];
+ if(RIMES.has(nr(t,'')))return[ini,'',nr(t,'')];
+ const a=Array.from(t);if(a.length>1&&GL[a[0]]){const g=GL[a[0]];return[ini,g,nr(a.slice(1).join(''),g)]}
+ return[ini,'',t]}
+function cmp(T,P){const[ti,tg,tr]=T,[pi,pg,pr]=P;const a=['','',''];
+ if(ti)a[0]=(pi===ti||DR[ti]===pi)?'':(pi||'Ø');
+ if(tg)a[1]=(pg===tg||(tg==='i'&&pg==='y'&&tr==='uŋ'))?'':(pg||'Ø');
+ if(pr===tr)a[2]='';else if(tr==='ʅ'&&pr==='ɿ'&&(pi===DR[ti]||pi===ti))a[2]='';else if(['p','pʰ','m','f'].includes(ti)&&tr==='əŋ'&&pr==='uŋ')a[2]='';else a[2]=pr||'Ø';return a}
+const isHan=ch=>/[㐀-鿿豈-﫿]/.test(ch),isUnk=ch=>/[×xX]/.test(ch);
+function sparse(text){const out=[];let d=0;for(const ch of Array.from(String(text||''))){if(ch==='('||ch==='（'){d++;continue}if(ch===')'||ch==='）'){d=Math.max(0,d-1);continue}if(isHan(ch)||(d===0&&isUnk(ch)))out.push({ch,rep:d>0,unk:isUnk(ch)})}return out}
+let KEY=[];
+$('fk').onchange=async e=>{KEY=[];const fs=[...e.target.files].sort((a,b)=>a.name.localeCompare(b.name,'zh-Hant',{numeric:true}));
+ for(const f of fs){const rows=parseCSV(await f.text());const st=rows.findIndex(r=>String(r[0]).includes('序號'));rows.slice(st+1).forEach(r=>{if(!r[0])return;
+  KEY.push({no:r[0],seg:f.name.replace(/\.csv$/i,''),ch:r[2],na:String(r[3]||'').trim().toUpperCase()==='N',T:[r[4],r[5],r[6]].map(x=>(x||'').trim()),A:[r[7],r[8],r[9]].map(x=>(x||'').trim())})})}
+ $('out').innerHTML='<p>已載入答案 '+KEY.length+' 個音節（'+fs.map(f=>f.name).join('、')+'）</p>'};
+function tableFromText(t){const lines=t.replace(/\r/g,'').split('\n').filter(l=>l.trim());return lines.map(l=>l.includes('\t')?l.split('\t'):parseCSV(l)[0]||[])}
+async function raterTables(){const out=[];if($('paste').value.trim())out.push({name:'貼上的內容',rows:tableFromText($('paste').value)});
+ for(const f of $('fr').files){if(/\.xlsx$/i.test(f.name)){if(!window.XLSX){alert('讀取 Excel 需要網路；請改用貼上');continue}const wb=XLSX.read(await f.arrayBuffer());const ws=wb.Sheets[wb.SheetNames[0]];out.push({name:f.name,rows:XLSX.utils.sheet_to_json(ws,{header:1,defval:''})})}
+  else{const t=await f.text();out.push({name:f.name,rows:f.name.match(/\.csv$/i)?parseCSV(t):tableFromText(t)})}}return out}
+function raterSeq(rows){const h=rows.findIndex(r=>r.some(c=>String(c).includes('兒童語句')));const H=rows[h]||[];const ci=H.findIndex(c=>String(c).includes('兒童語句')),ii=H.findIndex(c=>String(c).includes('IPA'));
+ const ri=H.findIndex(c=>String(c).includes('轉錄者'));let who='';const seq=[];
+ rows.slice(h+1).forEach(r=>{const text=r[ci];if(!text)return;if(ri>=0&&r[ri])who=r[ri];const p=sparse(text);const toks=String(r[ii]||'').trim().split(/\s+/);
+  p.forEach((s,k)=>{let tok=toks[k]||'';if(s.rep)return;tok=tok.replace(/^\(|\)$/g,'');if(s.unk)return;seq.push({ch:s.ch,tok})})});return{who,seq,ok:h>=0&&ci>=0&&ii>=0}}
+function align(a,b){const n=a.length,m=b.length;const D=Array.from({length:n+1},()=>new Int16Array(m+1));
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)D[i][j]=a[i]===b[j]?D[i+1][j+1]+1:Math.max(D[i+1][j],D[i][j+1]);
+ const map=new Array(n).fill(-1);let i=0,j=0;while(i<n&&j<m){if(a[i]===b[j]){map[i]=j;i++;j++}else if(D[i+1][j]>=D[i][j+1])i++;else j++}return map}
+const pct=x=>x==null?'—':(x*100).toFixed(1)+'%';const UN=['聲母','介音','韻母'];
+$('go').onclick=async()=>{const O=$('out');if(!KEY.length){O.innerHTML='<p class="ng">請先選答案檔。</p>';return}
+ const tabs=await raterTables();if(!tabs.length){O.innerHTML='<p class="ng">請貼上或選學員的轉寫。</p>';return}
+ const kidx=KEY.map((k,i)=>i).filter(i=>isHan(KEY[i].ch));
+ let h='<table class="rep"><tr><th>學員</th><th>來源</th><th>可分析音節</th><th>比對單位</th><th>一致率</th><th>結果</th><th>學員 PCC</th><th>答案 PCC</th><th>學員 PVC</th><th>答案 PVC</th><th>未轉寫／對不上</th></tr>';const det=[];
+ tabs.forEach(t=>{const R=raterSeq(t.rows);if(!R.ok){h+='<tr><td colspan="11" class="ng">'+t.name+'：找不到「兒童語句」「IPA 轉寫」欄，請確認是轉寫網頁複製的表格</td></tr>';return}
+  const map=align(kidx.map(i=>KEY[i].ch),R.seq.map(s=>s.ch));const got={};kidx.forEach((ki,p)=>{if(map[p]>=0)got[ki]=R.seq[map[p]]});
+  let uN=0,uA=0,cN=0,cK=0,cR=0,vN=0,vK=0,vR=0,syl=0,miss=0;const mism=[];
+  KEY.forEach((k,i)=>{if(k.na||!isHan(k.ch))return;syl++;const g=got[i];let rA;if(!g){miss++;rA=['未轉寫','未轉寫','未轉寫']}else if(!g.tok||g.tok==='?'){rA=['?','?','?']}else rA=cmp(k.T,ptok(g.tok));
+   [0,1,2].forEach(u=>{if(!k.T[u])return;uN++;if(rA[u]===k.A[u])uA++;else mism.push({k,u,r:rA[u],tok:g?g.tok:''});if(u===0){cN++;if(!k.A[u])cK++;if(!rA[u])cR++}else{vN++;if(!k.A[u])vK++;if(!rA[u])vR++}})});
+  const ag=uN?uA/uN:null;h+='<tr><td>'+(R.who||'—')+'</td><td>'+t.name+'</td><td>'+syl+'</td><td>'+uN+'</td><td><b>'+pct(ag)+'</b></td><td class="'+(ag>=.85?'ok':'ng')+'">'+(ag>=.85?'達標':'未達標')+'</td><td>'+pct(cN?cR/cN:null)+'</td><td>'+pct(cN?cK/cN:null)+'</td><td>'+pct(vN?vR/vN:null)+'</td><td>'+pct(vN?vK/vN:null)+'</td><td>'+miss+'</td></tr>';
+  det.push('<h3>'+(R.who||t.name)+'：不一致（'+mism.length+'）</h3><table class="rep"><tr><th>段</th><th>序號</th><th>字</th><th>單位</th><th>目標</th><th>答案</th><th>學員判定</th><th>學員原轉寫</th></tr>'+mism.map(m=>'<tr><td>'+m.k.seg+'</td><td>'+m.k.no+'</td><td>'+m.k.ch+'</td><td>'+UN[m.u]+'</td><td>'+m.k.T[m.u]+'</td><td>'+(m.k.A[m.u]||'（對）')+'</td><td>'+(m.r||'（對）')+'</td><td>'+m.tok+'</td></tr>').join('')+'</table>')});
+ O.innerHTML=h+'</table><p class="note" style="display:block">一致率＝每個目標單位（聲母、介音、韻母）上，學員的對錯判定與實際發音是否與答案相同。去捲舌、唇音後 eng→ong 不算錯；iəŋ 視同 iŋ、ɑ 視同 a。「未轉寫／對不上」是答案裡有、但學員表格裡找不到對應字的音節，會算不一致。</p>'+det.join('')};
 </script></body></html>
