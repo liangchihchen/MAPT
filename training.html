@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>評分人員訓練：連續語音轉寫與計分</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121816);--ink:light-dark(#2b2f2d,#e4e9e6);--mute:light-dark(#62706a,#a3b0aa);--acc:light-dark(#3a7d5d,#8fd0ae);--soft:light-dark(#f1f7f3,#1b2621);--line:light-dark(#dfe6e2,#2c3832);--red:#d9480f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 "Huninn","jf-openhuninn-2.0","Yuanti TC","Yuanti SC","DFYuanMedium-B5","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--acc)}html{scroll-padding-top:calc(var(--hh,100px) + 16px);scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px}
+</style>
+</head>
+<body>
+<style>
+.top{border-bottom:1px solid var(--line);background:var(--soft);position:sticky;top:0;z-index:10}
+.top .in{max-width:900px;margin:0 auto;padding:12px 20px 10px}
+.top small{color:var(--mute)}
+.top h1{font-size:clamp(24px,4vw,32px);line-height:1.25;margin:4px 0 0;color:var(--acc)}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;margin:10px -4px 0;padding:0 4px 2px;scrollbar-width:none}nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs a{flex:none;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);text-decoration:none;color:var(--ink);font-size:15px;white-space:nowrap}
+nav.tabs a:hover,nav.tabs a:focus-visible{border-color:var(--acc);outline:none}
+main h2{font-size:22px;margin:48px 0 14px}
+main ol,main ul{padding-left:1.5em;margin:0 0 14px}main li{margin:4px 0}
+table{border-collapse:collapse;width:100%;margin:10px 0 20px;font-size:15px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+.need{border-left:4px solid var(--acc);background:var(--soft);padding:14px 18px;margin:12px 0}
+.need p{margin:4px 0}
+.ok{color:var(--acc);font-weight:700}.ng{color:var(--red);font-weight:700}
+code{font-family:"Doulos SIL","Charis SIL","Gentium Plus","Noto Sans",sans-serif;font-size:1.05em}
+.formula{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin:8px 0;font-weight:700}
+footer{color:var(--mute);font-size:14px;margin:48px 0 32px;border-top:1px solid var(--line);padding-top:12px}
+</style>
+<header class="top"><div class="in">
+  <small>華語構音與音韻測驗於臨床轉介兒童之診斷準確度研究｜評分人員訓練</small>
+  <h1>連續語音轉寫與計分</h1>
+  <nav class="tabs" aria-label="章節">
+    <a href="#s1">你的工作</a><a href="#s2">可分析音節</a><a href="#s3">轉寫原則</a><a href="#s4">計分規則</a><a href="#s5">PCC／PVC</a><a href="#s6">轉寫網頁</a><a href="#s7">練習與一致性</a><a href="practice.html">轉寫練習頁</a><a href="#s8">保密規定</a>
+  </nav>
+</div></header>
+<main class="wrap">
+
+<h2 id="s1">你的工作</h2>
+<p>聽兒童看圖說故事的錄音，以 IPA 轉寫全文（可分析音節至少 100 個），依本頁規則計算 PCC 與 PVC。你的結果是本研究的參考標準，用來檢驗 MAPT 篩檢的準確度。</p>
+<ul>
+<li><b>研究目的</b>：檢驗 MAPT（含 13 詞構音概估）篩出語音異常（SSD）的準確度（STARD 診斷準確度研究，ROC／AUC 分析）。</li>
+<li><b>對象</b>：轉介來院的 3;0–6;11 兒童。</li>
+<li><b>盲評</b>：你不會知道兒童的 MAPT 結果；兩位評分人員不互相討論個案。</li>
+<li>你只負責轉寫與計算，SSD 由研究團隊依下表判定。</li>
+</ul>
+<table><tr><th>年齡</th><th>PCC 低於</th><th>或 PVC 低於</th></tr>
+<tr><td>3 歲</td><td>.75</td><td>1.0</td></tr><tr><td>4 歲</td><td>.80</td><td>1.0</td></tr><tr><td>5 歲</td><td>.85</td><td>1.0</td></tr><tr><td>6 歲</td><td>.85</td><td>1.0</td></tr></table>
+
+<h2 id="s2">什麼算「可分析音節」</h2>
+<p>每位兒童至少要 100 個可分析音節；不足 100 個（含延伸提問後）記為「無法完成」。</p>
+<table><tr><th>情況</th><th>算不算</th></tr>
+<tr><td>兒童說出、聽得清楚的華語音節</td><td class="ok">算</td></tr>
+<tr><td>聽不清的字（打 ×，IPA 自動填 X）</td><td>不算；另記聽不清音節數</td></tr>
+<tr><td>口語填充詞（嗯、啊）、自我修正前的片段</td><td>不算</td></tr>
+<tr><td>臺語或其他語言的詞</td><td>不算</td></tr>
+<tr><td>同一個詞重複說</td><td>重複部分用括號：「(他們)他們在」，括號內不算</td></tr></table>
+<p>施測者與家長的話記在「成人／其他說者」列，只打國字、不轉寫 IPA。自我修正寫 (s/c)。</p>
+
+<h2 id="s3">轉寫原則</h2>
+<div class="need"><p><b>記下兒童實際說出的音，不記你認為他想說的音。</b>計分時再對照目標音判斷對錯。</p></div>
+<ol>
+<li>以 IPA 逐音節轉寫，符號與介音寫法依轉寫鍵盤<a href="manual.html">操作手冊</a>。</li>
+<li>每個音節標出目標字（兒童想說的字）。</li>
+<li>轉寫全文，不只前 100 個可分析音節。</li>
+<li>捲舌音說成不捲舌時照實記錄：「吃」說成 [<code>tsʰɿ</code>]，就記 <code>tsʰɿ</code>，不記 <code>tʂʰʅ</code>。</li>
+<li>扭曲音（介於兩個音之間、不是另一個華語音）用附加符號標記。</li>
+<li>聽不清的字打 ×。</li>
+<li>不打聲調（聲調不列入 PCC／PVC）。</li>
+</ol>
+<p><b>判斷不了怎麼辦</b>：先照聽到的記，旁邊加註，之後由研究團隊討論。不要為了好計分而改記。</p>
+
+<h2 id="s4">計分規則</h2>
+<p>兩種台灣華語常見讀法<span class="ok">不算錯</span>，其他偏離目標音的發音都<span class="ng">算錯</span>。</p>
+<table><tr><th>情況</th><th>例子</th><th>計分</th></tr>
+<tr><td>捲舌音說成對應的不捲舌音（ㄓ→ㄗ、ㄔ→ㄘ、ㄕ→ㄙ）</td><td>吃 <code>tʂʰʅ → tsʰɿ</code></td><td class="ok">不算錯（ʅ→ɿ 也算對）</td></tr>
+<tr><td>唇音後的 eng 讀成 ong</td><td>風 <code>fəŋ → foŋ</code>（崩、朋、夢同）</td><td class="ok">不算錯</td></tr>
+<tr><td>捲舌音的其他錯誤</td><td>ㄓ→ㄉ、ㄕ→ㄒ、塞音化、省略</td><td class="ng">PCC 扣</td></tr>
+<tr><td>ㄖ 說成 ㄌ</td><td>熱 <code>ʐɤ → lɤ</code></td><td class="ng">PCC 扣</td></tr>
+<tr><td>鼻音韻尾 ŋ 說成 n</td><td>糖 <code>tʰɑŋ → tʰan</code></td><td class="ng">PCC、PVC 都扣</td></tr>
+<tr><td>鼻音韻尾省略</td><td>糖 <code>tʰɑŋ → tʰɑ</code></td><td class="ng">PCC、PVC 都扣</td></tr>
+<tr><td>其他替代、省略</td><td>哥 <code>kɤ → tɤ</code></td><td class="ng">PCC 扣</td></tr>
+<tr><td>扭曲（加附加符號）</td><td>舌側化的 s</td><td class="ng">PCC 扣</td></tr>
+<tr><td>介音 i、u、y 省略或替代</td><td>家 <code>tɕja → tɕa</code></td><td class="ng">PVC 扣（不列入 PCC）</td></tr></table>
+
+<h2 id="s5">PCC 與 PVC 怎麼算</h2>
+<div class="formula">PCC＝正確子音數 ÷ 目標子音總數　（子音＝聲母＋鼻音韻尾 n、ŋ）</div>
+<div class="formula">PVC＝正確元音數 ÷ 目標元音總數　（元音＝單元音、複元音、介音）</div>
+<table><tr><th>成分</th><th>算幾個</th><th>例子</th></tr>
+<tr><td>沒有聲母的音節</td><td>不進 PCC 分母</td><td>愛</td></tr>
+<tr><td>介音 i、u、y</td><td>另算 1 個</td><td>家 <code>tɕja</code>：j＋a＝2 個</td></tr>
+<tr><td>複元音 ai、ei、au、ou</td><td>整個算 1 個</td><td>狗 <code>kou</code>：ou＝1 個</td></tr>
+<tr><td>舌尖元音 ʅ、ɿ</td><td>算 1 個</td><td>吃 <code>tʂʰʅ</code>：ʅ＝1 個</td></tr>
+<tr><td>鼻音韻母 an、ən、ɑŋ、əŋ</td><td>整組算 1 個；韻尾錯時也扣</td><td>糖 <code>tʰɑŋ</code>：ɑŋ＝1 個</td></tr></table>
+<p><b>例題</b>：兒童說「小狗吃糖」。</p>
+<table><tr><th>字</th><th>目標</th><th>兒童說的</th><th>子音（對／目標）</th><th>元音（對／目標）</th></tr>
+<tr><td>小</td><td><code>ɕjau</code></td><td><code>ɕjau</code></td><td class="ok">ɕ 對（1／1）</td><td class="ok">j、au 都對（2／2）</td></tr>
+<tr><td>狗</td><td><code>kou</code></td><td><code>tou</code></td><td class="ng">k→t 錯（0／1）</td><td class="ok">ou 對（1／1）</td></tr>
+<tr><td>吃</td><td><code>tʂʰʅ</code></td><td><code>tsʰɿ</code></td><td class="ok">捲舌說成不捲舌，算對（1／1）</td><td class="ok">ʅ→ɿ 算對（1／1）</td></tr>
+<tr><td>糖</td><td><code>tʰɑŋ</code></td><td><code>tʰan</code></td><td class="ng">tʰ 對；ŋ→n 錯（1／2）</td><td class="ng">ɑŋ 錯（0／1）</td></tr>
+<tr><th>合計</th><td></td><td></td><th>3／5</th><th>4／5</th></tr></table>
+<p>PCC＝3／5＝.60；PVC＝4／5＝.80。</p>
+
+<h2 id="s6">轉寫網頁操作</h2>
+<p>用 Chrome 或 Edge 打開<a href="index.html">華語 IPA 轉寫鍵盤</a>，不用安裝或登入；詳細步驟見<a href="manual.html">圖示操作手冊</a>。</p>
+<div class="need"><p>口訣：填代碼 → 開音檔 → 打國字 → 一字一格點 IPA（介音別漏）→ 空白鍵下一字、Enter 下一句 → 複製貼 Excel。</p></div>
+<ol>
+<li><b>填錄音資訊</b>：錄音代碼填檔名上的 4 碼，不可填姓名或病歷號；作業選「看圖說故事」；轉錄者選自己的代號。</li>
+<li><b>載入音檔</b>：音檔只在這台電腦播放，不會上傳；聽不清楚可調 0.75 或 0.5 倍速。</li>
+<li><b>一句一列</b>：停頓超過 2 秒或語氣結束，就是新的一句。</li>
+<li><b>點 IPA</b>：聲母 → 介音 → 母音 → 韻尾；ㄧㄨㄩ 後面還有韻母時是介音（j、w、ɥ），本身是韻母時打 i、u、y。</li>
+<li><b>邊打邊檢查</b>：格子變橘色＝還沒有母音；可分析音節到 100 會變綠色。</li>
+<li><b>存檔</b>：按「複製為 CLSA 表格」，貼到 Excel，以錄音代碼為檔名存檔。網頁暫存只在這台電腦的這個瀏覽器，存到 Excel 才算完成。</li>
+</ol>
+
+<h2 id="s7">練習與一致性檢核</h2>
+<p>練習用兩段錄音（各約 8 分鐘，家長已同意用於教學與訓練），每段切成 4 小段、每小段約 2 分鐘，分 4 次完成，每次約 30 分鐘。在 <a href="practice.html">轉寫練習頁</a> 上做。</p>
+<table><tr><th>次數</th><th>內容</th><th>方式</th></tr>
+<tr><td>第 1 次（上課）</td><td>練習 1 第 1、2 段</td><td>主講人示範第 1 段；第 2 段自己做，當場對答案</td></tr>
+<tr><td>第 2 次（回家）</td><td>練習 1 第 3、4 段</td><td>自己做，練習頁上按「對答案」看哪裡不一樣</td></tr>
+<tr><td>第 3 次（回家）</td><td>練習 2 第 1、2 段</td><td>盲測：沒有答案，做完按「匯出我的轉寫」，寄到主講人院內信箱</td></tr>
+<tr><td>第 4 次（回家）</td><td>練習 2 第 3、4 段</td><td>同上</td></tr></table>
+<ol>
+<li><b>取得練習檔</b>：主講人會私下提供每小段的 mp3 與題目檔（CSV）。兩個檔案都在練習頁上選取，只在你的電腦上播放與讀取，不會上傳。</li>
+<li><b>轉寫</b>：說對留空，說錯填實際發音（或 ×、Ø、D）；灰色列不用填。轉寫會暫存在你的瀏覽器，中途關掉再開還在。</li>
+<li><b>比對</b>：主講人用 <a href="review.html">主講人檢核頁</a> 逐點比對聲母、介音、韻母，算出一致率與 PCC、PVC。</li>
+<li><b>達標標準</b>：練習 2 四小段合計逐點一致率 85% 以上；未達標時討論不一致處，再補做 1 小段。</li>
+<li><b>開始評分</b>：達標後才開始評研究個案。</li>
+<li><b>練習結束</b>：匯出後按「清除暫存」，並刪除電腦上的練習 mp3、題目檔與匯出檔。練習檔只用於本訓練，不可轉傳。研究個案的錄音依下方保密規定處理。</li>
+</ol>
+
+<h2 id="s8">保密規定</h2>
+<ul>
+<li>只處理已去識別化的錄音，檔名只有錄音代碼。</li>
+<li>院外評分人員只透過醫院核准的加密方式取得檔案。</li>
+<li>不可下載到個人電腦、手機或雲端；不可轉傳，或上傳到任何網站、AI 工具。</li>
+<li>轉寫表與 Excel 檔不寫姓名、病歷號或學校。</li>
+<li>聽到可辨識身分的內容不要轉寫，告知主講人處理。</li>
+<li>不在研究團隊以外討論個案；研究結束後依計畫書刪除檔案。</li>
+<li>開始評分前須完成研究倫理訓練（見<a href="ethics.html">倫理訓練圖解手冊</a>），並簽署保密切結書。</li>
+</ul>
+<footer>聯絡：成大醫院小兒部語言治療師 梁芷甄｜本頁不含任何錄音或個案資料</footer>
+</main>
+</body></html>

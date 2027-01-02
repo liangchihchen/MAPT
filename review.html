@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>主講人：轉寫一致性檢核</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121816);--ink:light-dark(#2b2f2d,#e4e9e6);--mute:light-dark(#62706a,#a3b0aa);--acc:light-dark(#3a7d5d,#8fd0ae);--soft:light-dark(#f1f7f3,#1b2621);--line:light-dark(#dfe6e2,#2c3832);--red:#d9480f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 "Huninn","jf-openhuninn-2.0","Yuanti TC","Yuanti SC","DFYuanMedium-B5","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--acc)}html{scroll-padding-top:calc(var(--hh,100px) + 16px);scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px}
+</style>
+</head><body><style>
+.wrap{max-width:1700px}
+header.top{border-bottom:1px solid var(--line);background:var(--soft)}
+header.top .in{max-width:1700px;margin:0 auto;padding:6px 20px}
+header.top h1{margin:0;font-size:20px;color:var(--acc)}
+header.top a{font-size:14px;margin-right:12px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+.bar label{font-size:15px}
+.bar input[type=text]{font-size:16px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;width:130px}
+.btn{font:inherit;font-size:15px;padding:6px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+.btn.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+.main{display:flex;gap:18px;align-items:flex-start}
+#list{flex:0 0 50%;max-height:calc(100vh - 190px);overflow:auto;border:1px solid var(--line);border-radius:8px}
+table.sy{border-collapse:collapse;width:100%}
+table.sy th{position:sticky;top:0;background:var(--soft);font-size:13px;padding:4px;border-bottom:1px solid var(--line);z-index:1}
+table.sy td{padding:2px 4px;border-bottom:1px solid #eee;text-align:center;font-size:15px}
+table.sy tr.on{background:#eef7f1}
+table.sy tr.na td{color:#aaa}
+td.ch{font-size:19px;font-weight:600}
+td.tg small{display:block;color:var(--mute);font-size:12px;line-height:1.1}
+input.u{width:62px;height:30px;text-align:center;font-size:16px;border:1px solid var(--line);border-radius:6px;font-family:"Doulos SIL","Charis SIL","Gentium Plus","Noto Sans",sans-serif;background:#f3faf5}
+input.u.err{background:#fdecec;border-color:#e0a0a0}
+input.u.bad{outline:3px solid #c0392b}
+input.u:focus{outline:3px solid var(--acc)}
+.pl{cursor:pointer;border:1px solid var(--line);background:var(--bg);border-radius:6px;font-size:13px;padding:2px 6px}
+.pad{flex:1;position:sticky;top:8px;border-left:2px solid var(--line);padding-left:14px}
+.pad .row{display:flex;flex-wrap:wrap;gap:5px;margin:3px 0 8px;align-items:center}
+.pad .row b{width:100%;font-size:13px;color:var(--mute)}
+.k{font-family:"Doulos SIL","Charis SIL","Gentium Plus","Noto Sans",sans-serif;font-size:18px;min-width:46px;height:40px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:var(--soft);cursor:pointer}
+.k.sp{background:#fff4dc} .k.mode{min-width:120px;font-family:inherit;font-size:15px} .k.onm{background:var(--acc);color:#fff}
+audio{width:100%;margin:4px 0 8px}
+.note{font-size:13px;color:var(--mute);margin:0 0 6px}
+#msg{font-size:14px;color:var(--acc);min-height:1.2em;margin:4px 0}
+.res{border:2px solid var(--acc);border-radius:8px;padding:8px 12px;margin:8px 0;font-size:15px}
+table.rep{border-collapse:collapse;margin:8px 0;font-size:15px} table.rep th,table.rep td{border:1px solid var(--line);padding:5px 10px;text-align:center} table.rep th{background:var(--soft)}
+.ok{color:#1e7b45;font-weight:700} .ng{color:#b03a2e;font-weight:700}
+</style>
+<header class="top"><div class="in"><small><a href="training.html">← 訓練教材</a><a href="practice.html">練習頁</a></small><h1>主講人：轉寫一致性檢核</h1></div></header>
+<main class="wrap">
+<div class="bar"><label>① 答案檔（含答案的題目檔） <input type="file" id="fk" accept=".csv"></label>
+<label>② 學員匯出檔（可多選） <input type="file" id="fr" accept=".csv" multiple></label></div>
+<p class="note">檔案只在這台電腦上讀取，不會上傳。一致率：每個目標單位（聲母、介音、韻母）比對答案與學員，兩者都留空或符號相同＝一致；達標 ≥ 85%。</p>
+<div id="out"></div>
+</main><script>
+const C='p pʰ m f t tʰ n l k kʰ x tɕ tɕʰ ɕ tʂ tʂʰ ʂ ʐ ts tsʰ s ʔ j w ɥ ŋ'.split(' ');
+const V='a o ɤ e ɛ ə i u y ɚ ɿ ʅ ai ei au ou an ən aŋ əŋ in iŋ uŋ'.split(' ');
+const D='ʰ ː ̃ ̪ ̺ ̻ ̟ ̠ ʲ ʷ'.split(' ');
+
+function parseCSV2(t){return parseCSV(t)}
+function parseCSV(t){t=t.replace(/^\uFEFF/,'');const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){row.push(f);f=''}else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}if(f!==''||row.length){row.push(f);rows.push(row)}return rows.filter(r=>r.some(x=>x.trim()!==''))}
+function toCSV(rows){return '\uFEFF'+rows.map(r=>r.map(v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n')}
+function tsec(s){s=String(s||'').trim();if(!s)return null;if(s.includes(':')){const p=s.split(':').map(Number);return p.length==3?p[0]*3600+p[1]*60+p[2]:p[0]*60+p[1]}const n=Number(s);return isNaN(n)?null:n}
+function readItems(rows){// header row detected by 序號
+ let st=rows.findIndex(r=>String(r[0]).includes('序號'));const data=rows.slice(st+1);
+ return data.map(r=>({no:r[0],t:r[1],ch:r[2],na:String(r[3]||'').trim().toUpperCase()==='N',tg:[r[4]||'',r[5]||'',r[6]||''].map(x=>x.trim()),key:[r[7],r[8],r[9]].map(x=>(x??'').trim()),hasKey:r.length>7})).filter(x=>x.ch||x.tg.some(Boolean))}
+function score(items,get){// get(i,k) -> rater value; returns stats vs key and self
+ let cN=0,cK=0,cR=0,vN=0,vK=0,vR=0,uN=0,uA=0,syl=0,mism=[];
+ items.forEach((it,i)=>{if(it.na||!it.ch)return;syl++;[0,1,2].forEach(k=>{if(!it.tg[k])return;const kv=it.key[k]||'',rv=(get(i,k)||'').trim();uN++;if(kv===rv)uA++;else mism.push({i,k,kv,rv});if(k===0){cN++;if(!kv)cK++;if(!rv)cR++}else{vN++;if(!kv)vK++;if(!rv)vR++}})});
+ const p=(a,b)=>b?a/b:null;return{syl,uN,uA,agree:p(uA,uN),pccK:p(cK,cN),pccR:p(cR,cN),pvcK:p(vK,vN),pvcR:p(vR,vN),mism}}
+const pct=x=>x==null?'—':(x*100).toFixed(1)+'%';
+const UN=['聲母','介音','韻母'];
+
+let items=[];
+document.getElementById('fk').onchange=async e=>{const f=e.target.files[0];if(!f)return;items=readItems(parseCSV(await f.text()));run()};
+let raters=[];
+document.getElementById('fr').onchange=async e=>{raters=[];for(const f of e.target.files){const rows=parseCSV(await f.text());const who=(rows.find(r=>r[0]==='代號')||[,''])[1];const st=rows.findIndex(r=>r[0]==='序號');const m={};rows.slice(st+1).forEach(r=>m[String(r[0]).trim()]=[r[2],r[3],r[4]].map(x=>(x||'').trim()));raters.push({name:f.name,who,m})}run()};
+function run(){const O=document.getElementById('out');if(!items.length){O.innerHTML='<p>請先選答案檔。</p>';return}
+ let warn=items.some(it=>it.key.some(Boolean))?'':'<p class="ng">這個檔案沒有答案欄（H–J 欄），請選含答案的版本。</p>';
+ let h='<table class="rep"><tr><th>學員</th><th>檔案</th><th>可分析音節</th><th>比對單位</th><th>一致率</th><th>結果</th><th>學員 PCC</th><th>答案 PCC</th><th>學員 PVC</th><th>答案 PVC</th><th>聲母／介音／韻母 不一致</th></tr>';
+ const det=[];raters.forEach(r=>{const s=score(items,(i,k)=>(r.m[String(items[i].no).trim()]||[])[k]);const by=[0,1,2].map(k=>s.mism.filter(m=>m.k===k).length);
+  h+='<tr><td>'+r.who+'</td><td>'+r.name+'</td><td>'+s.syl+'</td><td>'+s.uN+'</td><td><b>'+pct(s.agree)+'</b></td><td class="'+(s.agree>=.85?'ok':'ng')+'">'+(s.agree>=.85?'達標':'未達標')+'</td><td>'+pct(s.pccR)+'</td><td>'+pct(s.pccK)+'</td><td>'+pct(s.pvcR)+'</td><td>'+pct(s.pvcK)+'</td><td>'+by.join('／')+'</td></tr>';
+  det.push('<h3>'+r.who+'：不一致清單（'+s.mism.length+'）</h3><table class="rep"><tr><th>序號</th><th>字</th><th>單位</th><th>目標</th><th>答案</th><th>學員</th></tr>'+s.mism.map(m=>'<tr><td>'+items[m.i].no+'</td><td>'+items[m.i].ch+'</td><td>'+UN[m.k]+'</td><td>'+items[m.i].tg[m.k]+'</td><td>'+(m.kv||'（對）')+'</td><td>'+(m.rv||'（對）')+'</td></tr>').join('')+'</table>')});
+ O.innerHTML=warn+h+'</table>'+(raters.length?det.join(''):'<p>再選學員匯出檔。</p>')}
+</script></body></html>
