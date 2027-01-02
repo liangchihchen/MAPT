@@ -488,7 +488,7 @@ window.__clsa={get rows(){return rows},parse:parse};
 .slot.pbad input{border-color:#c0392b!important;background:#fdecec!important;text-decoration:line-through;text-decoration-color:#c0392b}
 .slot.pbad .fb{color:#b03a2e;font-weight:700;font-size:13px}.slot.pok .fb{color:#2e8b57}.slot.pna .fb{color:#999}
 .slot.pmiss .fb{color:#b03a2e}
-#pmBar{display:none;margin:6px 0;padding:8px 12px;border:2px solid #2e8b57;border-radius:8px;font-size:14px;background:#f3faf5;line-height:1.6}
+#pmBar{display:none;margin:6px 0;padding:8px 12px;border:2px solid #2e8b57;border-radius:8px;font-size:14px;background:#f3faf5;color:#1a2a20;line-height:1.6}
 #pmBar button,.pmRowBtn{white-space:nowrap;font:inherit;font-size:14px;padding:3px 10px;border-radius:6px;border:1px solid #2e8b57;background:#fff;color:#1e6b43;cursor:pointer;margin-left:6px}
 #pmBar button.pri{background:#2e8b57;color:#fff}
 .pmRowSum{font-size:13px;margin-left:6px;font-weight:600}
@@ -498,6 +498,15 @@ window.__clsa={get rows(){return rows},parse:parse};
 #pmBar .pmBtns{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
 #pmBar .pmBtns button{margin-left:0}
 #pmBar details{margin-top:4px;font-size:13px}#pmBar summary{cursor:pointer;color:#1e6b43}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #pmBar{background:#11291c;color:#e3f2e8;border-color:#3aa56a}
+:root:not([data-theme="light"]) #pmBar button,:root:not([data-theme="light"]) .pmRowBtn{background:#1b3a29;color:#d9f2e3;border-color:#3aa56a}
+:root:not([data-theme="light"]) #pmBar button.pri{background:#2e8b57;color:#fff}
+:root:not([data-theme="light"]) #pmBar summary{color:#8fd6ab}
+:root:not([data-theme="light"]) .slot.pok input{background:#143624!important;border-color:#3aa56a!important;color:#e3f2e8!important}
+:root:not([data-theme="light"]) .slot.pbad input{background:#3a1717!important;border-color:#e06b5e!important;color:#f6dcd9!important}
+:root:not([data-theme="light"]) .slot.pbad .fb,:root:not([data-theme="light"]) .slot.pmiss .fb,:root:not([data-theme="light"]) .pmRowSum.ng{color:#ff8a7d}
+:root:not([data-theme="light"]) .slot.pok .fb,:root:not([data-theme="light"]) .pmRowSum.ok{color:#6fd19a}}
+[data-theme="dark"] #pmBar{background:#11291c;color:#e3f2e8}
 @media (max-width:1100px){#pmBar{padding:5px 8px;margin:4px 0;font-size:13px;line-height:1.45}#pmBar button,.pmRowBtn{font-size:13px;padding:2px 8px}.pmRowSum{font-size:12px}}
 @media (max-width:520px){#pmBar .pmT,#pmBar .pmN,#pmBar details,#pmBar .pmScore small{display:none}#pmBar .pmNm{font-weight:700}#pmBar .pmBtns button{padding:2px 6px}#pmBar select,#pmBar input{max-width:100%}#pmBar{padding:4px 6px}.row .rh{flex-wrap:wrap}.row .rh .hz{flex:1 1 100%;min-width:0}.pmRowBtn{white-space:nowrap;margin-left:auto}.pmRowSum{white-space:nowrap}}
 </style>
@@ -562,6 +571,7 @@ function run(){if(!KEY)return;clear();const R=window.__clsa.rows,seq=[],rowEls=[
   b.textContent=graded.has(r)?'收起批改':'批改這句';
   if(!m){m=document.createElement('span');m.className='pmRowSum';rh.insertBefore(m,b)}
   const st=per.get(r);if(graded.has(r)&&st&&st.n){m.textContent=st.ok+'／'+st.n+' 對';m.className='pmRowSum '+(st.ok===st.n?'ok':'ng')}else m.textContent=''});
+ const hint=rowEls.length?'':'<div style="margin-top:4px">範例句不會批改。請先按下方「清空」，再按「＋ 兒童語句」開始轉寫，每一句右邊就會出現「批改這句」。</div>';
  const sc=gs?'<span class="pmScore"><span class="pmN">已批改 '+gs+' 音節｜</span>一致率 <b>'+(uN?(uA/uN*100).toFixed(1)+'%':'—')+'</b><small>（達標 85%）</small></span>':'<span class="pmScore">尚未批改</span>';
  const op=(function(){try{return sessionStorage.getItem('pmHelp')}catch(e){return null}})();const openHelp=op===null?window.innerWidth>1100:op==='1';
  bar.innerHTML='<div class="pmTop"><b class="pmT">練習批改</b><span class="pmNm">（'+names+'）</span>'+sc+'<span class="pmBtns"><button type="button" id="pmAll" class="pri">全部批改</button><button type="button" id="pmNone">全部收起</button><button type="button" id="pmSw">換一段</button></span></div>'+
