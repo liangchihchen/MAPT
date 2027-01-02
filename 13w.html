@@ -48,6 +48,29 @@ button.k.mode{min-width:120px;font-family:inherit;font-size:16px}
 button.k.onm{background:var(--acc);color:#fff;border-color:var(--acc)}
 .k{padding:0 8px}
 #msg{font-size:14px;color:var(--acc);min-height:1.2em}
+
+@media (max-width:900px){
+ header.top h1{font-size:18px}
+ .bar{flex-direction:column;align-items:stretch;gap:6px}
+ .bar label{display:flex;flex-direction:column;font-size:15px}
+ .bar input[type=text]{width:100%}
+ .bar .btn{width:100%}
+ .note{display:none}
+ .main{flex-direction:column}
+ #list{flex:none;width:100%;max-height:none;border:none}
+ .words{flex:none;width:100%}
+ body{padding-bottom:48vh}
+ .pad{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:20;background:var(--bg);border-left:none;border-top:2px solid var(--acc);padding:6px 8px calc(6px + env(safe-area-inset-bottom));max-height:46vh;overflow-y:auto;box-shadow:0 -4px 12px rgba(0,0,0,.15)}
+ .pad .row{gap:4px;margin:2px 0 6px}
+ .pad .row b{font-size:12px}
+ .k{min-width:40px;height:42px;font-size:17px;padding:0 6px}
+ .k.mode{min-width:96px;font-size:14px}
+ audio{margin:2px 0 4px}
+ input.u{width:54px;height:36px;font-size:17px}
+ table.sy td{padding:3px 2px}
+ .score{margin-left:0}
+ .w{flex-wrap:wrap} .w h3{width:auto;flex:none}
+}
 </style>
 <header class="top"><div class="in"><small>MAPT 臨床研究｜評估當天登打用</small><h1>13 詞構音概估 IPA 登打鍵盤</h1></div></header>
 <main class="wrap">
@@ -94,4 +117,4 @@ document.getElementById('clear').onclick=()=>{{inputs.forEach(x=>x.value='');cod
 const code=document.getElementById('code');function msg(t){document.getElementById('msg').textContent=t}
 inputs[0].focus();upd();
 </script>
-</body></html>
+<script>document.addEventListener('focusin',e=>{if(window.innerWidth<=900&&e.target.matches&&e.target.matches('input.u,.cell input')){setTimeout(()=>e.target.scrollIntoView({block:'center',behavior:'smooth'}),50)}});</script></body></html>
